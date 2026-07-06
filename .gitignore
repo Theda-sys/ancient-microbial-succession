@@ -1,0 +1,22 @@
+# R-serialised intermediate objects — regenerable by running scripts
+my_tabels/dataframes/
+*.rds
+
+# Large or non-reproducibility-critical derived tables (regenerable; archive to Zenodo if needed)
+my_tabels/pydamage_all_contigs_combined.tsv
+my_tabels/all_idxstats_long.tsv
+my_tabels/MAGs/
+my_tabels/orthofinder_results/
+
+# Office lock files
+~$*
+*.tmp
+
+# OS / editor cruft
+.DS_Store
+
+# R session
+.Rhistory
+.RData
+.Rproj.user/
+my_tables/pydamage_all_contigs_combined.tsv

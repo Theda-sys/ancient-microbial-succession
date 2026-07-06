@@ -1,0 +1,13 @@
+accession_clean	ncbi_organism_name	ncbi_isolation_source	ncbi_country	gtdb_taxonomy
+GCA_013203905.1	Chlorobium sp.	High-Arctic meromictic Lake A	Canada:Ellesmere Island; Lake A	d__Bacteria;p__Bacteroidota_A;c__Chlorobiia;o__Chlorobiales;f__Chlorobiaceae;g__Chlorobium;s__Chlorobium sp013203905
+GCA_030765725.1	Candidatus Chlorobium antarcticum	saline lake water	Antarctica: Ace Lake	d__Bacteria;p__Bacteroidota_A;c__Chlorobiia;o__Chlorobiales;f__Chlorobiaceae;g__Chlorobium;s__Chlorobium antarcticum
+GCA_026390855.1	Chlorobiales bacterium	lake sediment	France: Besse-et-Saint-Anastaise; Lac Pavin	d__Bacteria;p__Bacteroidota_A;c__Chlorobiia;o__Chlorobiales;f__Chlorobiaceae;g__Chlorobium;s__Chlorobium sp026390855
+GCF_008634005.1	Chlorobium phaeovibrioides	lake water chemocline zone	Russia: Kandalaksha Bay; Trekhtsvetnoe Lake	d__Bacteria;p__Bacteroidota_A;c__Chlorobiia;o__Chlorobiales;f__Chlorobiaceae;g__Chlorobium;s__Chlorobium phaeovibrioides
+GCF_001622165.1	Pelodictyon luteolum	pumped water from 2m above bottom of Lake Banyoles	Spain: Girona; Banyoles; Lake Banyoles	d__Bacteria;p__Bacteroidota_A;c__Chlorobiia;o__Chlorobiales;f__Chlorobiaceae;g__Chlorobium;s__Chlorobium luteolum_B
+GCA_019163155.1	Pelodictyon phaeoclathratiforme	Lake Cadagno chemocline	Switzerland:Lake Cadagno	d__Bacteria;p__Bacteroidota_A;c__Chlorobiia;o__Chlorobiales;f__Chlorobiaceae;g__Chlorobium;s__Chlorobium phaeoclathratiforme
+GCA_016868665.1	Chlorobiota bacterium	freshwater lake	Tanzania: Lake Tanganyika; Kigoma	d__Bacteria;p__Bacteroidota_A;c__Chlorobiia;o__Chlorobiales;f__Chlorobiaceae;g__Chlorobium;s__Chlorobium sp016868665
+GCA_016927285.1	Chlorobiaceae bacterium	Freshwater Sediment	USA: Anadarko; OK; Zodletone Spring	d__Bacteria;p__Bacteroidota_A;c__Chlorobiia;o__Chlorobiales;f__Chlorobiaceae;g__Chlorobium;s__Chlorobium sp016927285
+GCA_903869655.1	uncultured Chlorobiaceae bacterium	lake water	none	d__Bacteria;p__Bacteroidota_A;c__Chlorobiia;o__Chlorobiales;f__Chlorobiaceae;g__Chlorobium;s__Chlorobium sp903895195
+GCA_020721255.1	Chlorobium chlorochromatii	biofilm from sulfidic cave	Italy: Frasassi cave	d__Bacteria;p__Bacteroidota_A;c__Chlorobiia;o__Chlorobiales;f__Chlorobiaceae;g__Chlorobium;s__Chlorobium chlorochromatii
+GCF_001975465.1	Chlorobium sp. KB01	water	Democratic Republic of the Congo: Kabuno bay	d__Bacteria;p__Bacteroidota_A;c__Chlorobiia;o__Chlorobiales;f__Chlorobiaceae;g__Chlorobium;s__Chlorobium sp001975465
+GCF_008586845.1	Chlorobium phaeovibrioides	water chemocline zone	Russia: Trekhtsvetnoe Lake; Kandalaksha Bay	d__Bacteria;p__Bacteroidota_A;c__Chlorobiia;o__Chlorobiales;f__Chlorobiaceae;g__Chlorobium;s__Chlorobium phaeovibrioides

@@ -1,0 +1,213 @@
+"Taxon","EnvironmentCombined","total_reads_sink","n_samples","total_reads_all_envs","frac_reads_env"
+"'Catharanthus roseus' aster yellows phytoplasma","Marine",2,2,308,0.00649350649350649
+"'Catharanthus roseus' aster yellows phytoplasma","Transient",9,5,308,0.0292207792207792
+"'Catharanthus roseus' aster yellows phytoplasma","Freshwater",297,6,308,0.964285714285714
+"Actimicrobium sp. CCC2.4","Marine",469,4,41394,0.0113301444653815
+"Actimicrobium sp. CCC2.4","Transient",19054,24,41394,0.460308257235348
+"Actimicrobium sp. CCC2.4","Freshwater",21871,9,41394,0.52836159829927
+"Bacillus sp. A260","Marine",18,3,1811,0.00993926007730536
+"Bacillus sp. A260","Transient",53,10,1811,0.0292655991165102
+"Bacillus sp. A260","Freshwater",1740,8,1811,0.960795140806184
+"Bacillus sp. DU-106","Marine",3,1,438,0.00684931506849315
+"Bacillus sp. DU-106","Transient",401,18,438,0.915525114155251
+"Bacillus sp. DU-106","Freshwater",34,3,438,0.0776255707762557
+"Bacillus sp. FSL W8-0920","Transient",520,18,1015,0.512315270935961
+"Bacillus sp. FSL W8-0920","Freshwater",495,4,1015,0.487684729064039
+"Bartonella sp. Raccoon60","Transient",301,13,341,0.882697947214076
+"Bartonella sp. Raccoon60","Freshwater",40,2,341,0.117302052785924
+"Candidatus Babela massiliensis","Marine",988,4,22375,0.0441564245810056
+"Candidatus Babela massiliensis","Transient",16761,24,22375,0.749094972067039
+"Candidatus Babela massiliensis","Freshwater",4626,9,22375,0.206748603351955
+"Candidatus Chlamydia corallus","Transient",117,6,117,1
+"Chlorobium phaeovibrioides","Marine",6224,4,351255,0.0177193207214132
+"Chlorobium phaeovibrioides","Transient",325682,24,351255,0.927195342415055
+"Chlorobium phaeovibrioides","Freshwater",19349,9,351255,0.0550853368635322
+"Citrobacter europaeus","Marine",6,1,2286,0.0026246719160105
+"Citrobacter europaeus","Transient",76,14,2286,0.0332458442694663
+"Citrobacter europaeus","Freshwater",2204,9,2286,0.964129483814523
+"Citrobacter sp. BIDMC108","Marine",21,2,487,0.0431211498973306
+"Citrobacter sp. BIDMC108","Transient",454,15,487,0.93223819301848
+"Citrobacter sp. BIDMC108","Freshwater",12,5,487,0.0246406570841889
+"Cyanobium sp. NS01","Marine",793,4,274695,0.00288683812956188
+"Cyanobium sp. NS01","Transient",189276,24,274695,0.689040572271064
+"Cyanobium sp. NS01","Freshwater",84626,9,274695,0.308072589599374
+"Janthinobacterium sp. PAMC25594","Marine",1438,4,109397,0.0131447845918992
+"Janthinobacterium sp. PAMC25594","Transient",10451,23,109397,0.0955327842628226
+"Janthinobacterium sp. PAMC25594","Freshwater",97508,9,109397,0.891322431145278
+"Janthinobacterium svalbardensis","Marine",1315,4,109430,0.0120168144019008
+"Janthinobacterium svalbardensis","Transient",10052,23,109430,0.0918578086447958
+"Janthinobacterium svalbardensis","Freshwater",98063,9,109430,0.896125376953304
+"Janthinobacterium tructae","Marine",1132,3,105838,0.0106955913754984
+"Janthinobacterium tructae","Transient",9343,23,105838,0.0882764224569625
+"Janthinobacterium tructae","Freshwater",95363,9,105838,0.901027986167539
+"Leclercia sp. LSNIH3","Marine",3,2,250,0.012
+"Leclercia sp. LSNIH3","Transient",8,4,250,0.032
+"Leclercia sp. LSNIH3","Freshwater",239,7,250,0.956
+"Methyloceanibacter caenitepidi","Marine",6772,3,38087,0.177803449996062
+"Methyloceanibacter caenitepidi","Transient",20668,24,38087,0.542652348570378
+"Methyloceanibacter caenitepidi","Freshwater",10647,9,38087,0.27954420143356
+"Methyloceanibacter sp. wino2","Marine",6834,3,39060,0.174961597542243
+"Methyloceanibacter sp. wino2","Transient",21256,24,39060,0.544188428059396
+"Methyloceanibacter sp. wino2","Freshwater",10970,9,39060,0.280849974398362
+"Mycobacteroides salmoniphilum","Marine",60509,4,494866,0.12227350434259
+"Mycobacteroides salmoniphilum","Transient",430384,24,494866,0.869698059676761
+"Mycobacteroides salmoniphilum","Freshwater",3973,9,494866,0.00802843598064931
+"Nocardia sp. CWNU-33","Marine",70,2,502,0.139442231075697
+"Nocardia sp. CWNU-33","Transient",432,8,502,0.860557768924303
+"Paenibacillus sp. JDR-2","Marine",416,3,37427,0.0111149704758597
+"Paenibacillus sp. JDR-2","Transient",21059,24,37427,0.562668661661367
+"Paenibacillus sp. JDR-2","Freshwater",15952,9,37427,0.426216367862773
+"Paenibacillus sp. S02","Marine",19,3,1621,0.0117211597779149
+"Paenibacillus sp. S02","Transient",1362,20,1621,0.840222085132634
+"Paenibacillus sp. S02","Freshwater",240,6,1621,0.148056755089451
+"Pantoea sp. JZ2","Marine",22,3,2008,0.0109561752988048
+"Pantoea sp. JZ2","Transient",99,16,2008,0.0493027888446215
+"Pantoea sp. JZ2","Freshwater",1887,8,2008,0.939741035856574
+"Promethearchaeum syntrophicum","Marine",24006,4,47234,0.508235593005039
+"Promethearchaeum syntrophicum","Transient",19131,23,47234,0.405026040564
+"Promethearchaeum syntrophicum","Freshwater",4097,9,47234,0.0867383664309608
+"Pseudomonas hormoni","Marine",459,4,11817,0.0388423457730388
+"Pseudomonas hormoni","Transient",9278,23,11817,0.785140052466785
+"Pseudomonas hormoni","Freshwater",2080,9,11817,0.176017601760176
+"Pseudomonas nunensis","Marine",724,4,44618,0.0162266349903626
+"Pseudomonas nunensis","Transient",34921,23,44618,0.782666188533776
+"Pseudomonas nunensis","Freshwater",8973,9,44618,0.201107176475862
+"Pseudomonas paraveronii","Marine",229,3,54957,0.00416689411721892
+"Pseudomonas paraveronii","Transient",5257,23,54957,0.0956566042542351
+"Pseudomonas paraveronii","Freshwater",49471,9,54957,0.900176501628546
+"Pseudomonas prosekii","Marine",936,3,41006,0.0228259279129883
+"Pseudomonas prosekii","Transient",32386,23,41006,0.789786860459445
+"Pseudomonas prosekii","Freshwater",7684,9,41006,0.187387211627567
+"Pseudomonas sp. 10S4","Marine",3278,3,365967,0.00895709175963953
+"Pseudomonas sp. 10S4","Transient",203397,24,365967,0.555779619473887
+"Pseudomonas sp. 10S4","Freshwater",159292,9,365967,0.435263288766473
+"Pseudomonas sp. 31-12","Marine",653,2,21394,0.0305225764232963
+"Pseudomonas sp. 31-12","Transient",16698,23,21394,0.780499205384687
+"Pseudomonas sp. 31-12","Freshwater",4043,9,21394,0.188978218192016
+"Pseudomonas sp. ACM7","Marine",165,3,7655,0.0215545395166558
+"Pseudomonas sp. ACM7","Transient",5674,22,7655,0.741214892227302
+"Pseudomonas sp. ACM7","Freshwater",1816,8,7655,0.237230568256042
+"Pseudomonas sp. ADAK13","Marine",12961,4,213713,0.0606467552278055
+"Pseudomonas sp. ADAK13","Transient",132845,23,213713,0.621604675429197
+"Pseudomonas sp. ADAK13","Freshwater",67907,9,213713,0.317748569342997
+"Pseudomonas sp. ADAK18","Marine",1154,3,26982,0.0427692535764584
+"Pseudomonas sp. ADAK18","Transient",18208,23,26982,0.674820250537395
+"Pseudomonas sp. ADAK18","Freshwater",7620,9,26982,0.282410495886146
+"Pseudomonas sp. B21-040","Marine",761,4,25638,0.0296825025352992
+"Pseudomonas sp. B21-040","Transient",15844,24,25638,0.617988922692878
+"Pseudomonas sp. B21-040","Freshwater",9033,9,25638,0.352328574771823
+"Pseudomonas sp. B21-051","Marine",706,3,12099,0.0583519299115629
+"Pseudomonas sp. B21-051","Transient",8487,23,12099,0.701462930820729
+"Pseudomonas sp. B21-051","Freshwater",2906,8,12099,0.240185139267708
+"Pseudomonas sp. B21-053","Marine",881,3,61686,0.0142820088837013
+"Pseudomonas sp. B21-053","Transient",48298,24,61686,0.782965340595921
+"Pseudomonas sp. B21-053","Freshwater",12507,9,61686,0.202752650520377
+"Pseudomonas sp. BO3-4","Marine",8,2,1237,0.00646725949878739
+"Pseudomonas sp. BO3-4","Transient",515,14,1237,0.416329830234438
+"Pseudomonas sp. BO3-4","Freshwater",714,5,1237,0.577202910266775
+"Pseudomonas sp. CBS","Marine",6788,4,76699,0.0885018057601794
+"Pseudomonas sp. CBS","Transient",46571,24,76699,0.607191749566487
+"Pseudomonas sp. CBS","Freshwater",23340,9,76699,0.304306444673333
+"Pseudomonas sp. D3","Marine",416,3,192271,0.00216361281732555
+"Pseudomonas sp. D3","Transient",48509,24,192271,0.252294937874146
+"Pseudomonas sp. D3","Freshwater",143346,9,192271,0.745541449308528
+"Pseudomonas sp. DC1.2","Marine",817,4,41844,0.0195249020170156
+"Pseudomonas sp. DC1.2","Transient",32598,24,41844,0.779036420992257
+"Pseudomonas sp. DC1.2","Freshwater",8429,9,41844,0.201438676990727
+"Pseudomonas sp. DR48","Marine",459,4,14279,0.0321451082008544
+"Pseudomonas sp. DR48","Transient",11030,22,14279,0.77246305763709
+"Pseudomonas sp. DR48","Freshwater",2790,9,14279,0.195391834162056
+"Pseudomonas sp. FP1740","Marine",117,2,4131,0.028322440087146
+"Pseudomonas sp. FP1740","Transient",3012,21,4131,0.729121278140886
+"Pseudomonas sp. FP1740","Freshwater",1002,8,4131,0.242556281771968
+"Pseudomonas sp. FP603","Marine",6,1,370,0.0162162162162162
+"Pseudomonas sp. FP603","Transient",205,11,370,0.554054054054054
+"Pseudomonas sp. FP603","Freshwater",159,7,370,0.42972972972973
+"Pseudomonas sp. GLE121","Transient",683,6,684,0.998538011695906
+"Pseudomonas sp. GLE121","Freshwater",1,1,684,0.00146198830409357
+"Pseudomonas sp. LB3P38","Marine",262,3,14568,0.0179846238330588
+"Pseudomonas sp. LB3P38","Transient",10898,23,14568,0.748077979132345
+"Pseudomonas sp. LB3P38","Freshwater",3408,8,14568,0.233937397034596
+"Pseudomonas sp. LT1P18","Marine",412,3,17081,0.0241203676599731
+"Pseudomonas sp. LT1P18","Transient",12581,22,17081,0.736549382354663
+"Pseudomonas sp. LT1P18","Freshwater",4088,9,17081,0.239330249985364
+"Pseudomonas sp. MM213","Marine",376,4,7982,0.0471059884740666
+"Pseudomonas sp. MM213","Transient",6012,23,7982,0.753194688048108
+"Pseudomonas sp. MM213","Freshwater",1594,9,7982,0.199699323477825
+"Pseudomonas sp. N3-W","Marine",1198,3,83803,0.0142954309511593
+"Pseudomonas sp. N3-W","Transient",73399,24,83803,0.875851699819815
+"Pseudomonas sp. N3-W","Freshwater",9206,9,83803,0.109852869229025
+"Pseudomonas sp. SG20052","Marine",127,3,2038,0.0623159960745829
+"Pseudomonas sp. SG20052","Transient",1520,21,2038,0.745829244357213
+"Pseudomonas sp. SG20052","Freshwater",391,6,2038,0.191854759568204
+"Pseudomonas sp. ZB1P45","Marine",153,2,6757,0.0226431848453456
+"Pseudomonas sp. ZB1P45","Transient",5034,22,6757,0.745005179813527
+"Pseudomonas sp. ZB1P45","Freshwater",1570,7,6757,0.232351635341128
+"Pseudomonas yamanorum","Marine",19697,3,144573,0.136242590248525
+"Pseudomonas yamanorum","Transient",82815,24,144573,0.572824801311448
+"Pseudomonas yamanorum","Freshwater",42061,9,144573,0.290932608440027
+"Rhodococcus sp. RCBS9","Marine",25,2,432,0.0578703703703704
+"Rhodococcus sp. RCBS9","Transient",302,18,432,0.699074074074074
+"Rhodococcus sp. RCBS9","Freshwater",105,8,432,0.243055555555556
+"Rhodoferax sp. BAB1","Marine",521,3,56749,0.00918077851592099
+"Rhodoferax sp. BAB1","Transient",5292,24,56749,0.093252744541754
+"Rhodoferax sp. BAB1","Freshwater",50936,9,56749,0.897566476942325
+"Salinivibrio sp. YCSC6","Marine",27,2,1597,0.0169067000626174
+"Salinivibrio sp. YCSC6","Transient",110,16,1597,0.0688791484032561
+"Salinivibrio sp. YCSC6","Freshwater",1460,8,1597,0.914214151534126
+"Sideroxydans sp. CL21","Marine",480,4,60489,0.00793532708426326
+"Sideroxydans sp. CL21","Transient",2985,23,60489,0.0493478153052621
+"Sideroxydans sp. CL21","Freshwater",57024,9,60489,0.942716857610475
+"Sinorhizobium sp. LM21","Marine",6,1,3156,0.00190114068441065
+"Sinorhizobium sp. LM21","Transient",3064,16,3156,0.97084917617237
+"Sinorhizobium sp. LM21","Freshwater",86,6,3156,0.0272496831432193
+"Spiroplasma endosymbiont of Nomada ruficornis","Marine",215,3,872,0.246559633027523
+"Spiroplasma endosymbiont of Nomada ruficornis","Transient",532,19,872,0.610091743119266
+"Spiroplasma endosymbiont of Nomada ruficornis","Freshwater",125,7,872,0.143348623853211
+"Spiroplasma endosymbiont of Tipula paludosa","Marine",54,2,1096,0.0492700729927007
+"Spiroplasma endosymbiont of Tipula paludosa","Transient",1011,19,1096,0.922445255474453
+"Spiroplasma endosymbiont of Tipula paludosa","Freshwater",31,5,1096,0.0282846715328467
+"Sporosarcina sp. FSL K6-1540","Marine",32,2,1430,0.0223776223776224
+"Sporosarcina sp. FSL K6-1540","Transient",1191,21,1430,0.832867132867133
+"Sporosarcina sp. FSL K6-1540","Freshwater",207,8,1430,0.144755244755245
+"Streptococcus sp. FDAARGOS_521","Transient",5,3,144,0.0347222222222222
+"Streptococcus sp. FDAARGOS_521","Freshwater",139,6,144,0.965277777777778
+"Streptomyces sp. NBC_01296","Marine",3357,3,33864,0.0991318214032601
+"Streptomyces sp. NBC_01296","Transient",29848,20,33864,0.881407984880699
+"Streptomyces sp. NBC_01296","Freshwater",659,6,33864,0.0194601937160406
+"Sulfuriferula plumbiphila","Marine",831,3,378953,0.00219288407797273
+"Sulfuriferula plumbiphila","Transient",2639,23,378953,0.00696392428612519
+"Sulfuriferula plumbiphila","Freshwater",375483,9,378953,0.990843191635902
+"Sulfuriferula sp. GW1","Marine",482,3,145389,0.00331524393179677
+"Sulfuriferula sp. GW1","Transient",1497,24,145389,0.0102965148670119
+"Sulfuriferula sp. GW1","Freshwater",143410,9,145389,0.986388241201191
+"Synechococcus sp. CBW1002","Marine",82,2,12026,0.00681855978712789
+"Synechococcus sp. CBW1002","Transient",6882,24,12026,0.572260103109928
+"Synechococcus sp. CBW1002","Freshwater",5062,9,12026,0.420921337102944
+"Synechococcus sp. CBW1006","Marine",65,2,18614,0.00349199527237563
+"Synechococcus sp. CBW1006","Transient",4739,24,18614,0.254593316858279
+"Synechococcus sp. CBW1006","Freshwater",13810,9,18614,0.741914687869346
+"Synechococcus sp. CBW1107","Marine",1082,3,595172,0.00181796186648565
+"Synechococcus sp. CBW1107","Transient",86663,24,595172,0.145610008535348
+"Synechococcus sp. CBW1107","Freshwater",507427,9,595172,0.852572029598167
+"Synechococcus sp. CCFWC 502","Marine",166,4,142223,0.00116718111697827
+"Synechococcus sp. CCFWC 502","Transient",19108,24,142223,0.134352390260366
+"Synechococcus sp. CCFWC 502","Freshwater",122949,9,142223,0.864480428622656
+"Synechococcus sp. SynAce01","Marine",5534,3,1279031,0.00432671295691817
+"Synechococcus sp. SynAce01","Transient",1212966,24,1279031,0.948347616281388
+"Synechococcus sp. SynAce01","Freshwater",60531,9,1279031,0.0473256707616938
+"Thermanaerothrix solaris","Marine",187,4,2680,0.0697761194029851
+"Thermanaerothrix solaris","Transient",150,11,2680,0.0559701492537313
+"Thermanaerothrix solaris","Freshwater",2343,9,2680,0.874253731343284
+"Wolbachia endosymbiont (group A) of Lasioglossum lativentre","Marine",12,1,242,0.0495867768595041
+"Wolbachia endosymbiont (group A) of Lasioglossum lativentre","Transient",211,13,242,0.871900826446281
+"Wolbachia endosymbiont (group A) of Lasioglossum lativentre","Freshwater",19,2,242,0.0785123966942149
+"Wolbachia endosymbiont (group A) of Lasioglossum morio","Marine",1,1,236,0.00423728813559322
+"Wolbachia endosymbiont (group A) of Lasioglossum morio","Transient",204,16,236,0.864406779661017
+"Wolbachia endosymbiont (group A) of Lasioglossum morio","Freshwater",31,2,236,0.13135593220339
+"Wolbachia endosymbiont (group A) of Rhorus exstirpatorius","Marine",70,3,552,0.126811594202899
+"Wolbachia endosymbiont (group A) of Rhorus exstirpatorius","Transient",477,11,552,0.864130434782609
+"Wolbachia endosymbiont (group A) of Rhorus exstirpatorius","Freshwater",5,2,552,0.00905797101449275
+"Yersinia enterocolitica","Marine",10378,4,52985,0.195866754741908
+"Yersinia enterocolitica","Transient",23240,24,52985,0.438614702274229
+"Yersinia enterocolitica","Freshwater",19367,9,52985,0.365518542983863
