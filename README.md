@@ -1,4 +1,4 @@
-# Reconstructing ancient microbes across a post-glacial marine–freshwater transition
+# Ancient microbial succession across a post-glacial marine–freshwater transition
 
 Analysis code and reproducibility materials for the sedimentary ancient DNA (sedaDNA) study of **Jøssavannet**, a post-glacial isolation basin on the Finnmark coast of northern Norway (~70°N). The sediment record captures a marine–brackish–freshwater transition at approximately **13.0–12.85 kyr BP**.
 
