@@ -32,6 +32,19 @@ TAX_SNAP   <- file.path(out_rds, "MAG_clustering_taxonomy_snapshot.rds")
 cols_env  <- c(Marine = "#CD5C5C", Transient = "#71797E", Freshwater = "#4682B4")
 env_order <- c("Marine", "Transient", "Freshwater")
 
+# Single authoritative theme object — theme_fig1 is an alias
+theme_st <- theme_bw(base_size = 12) +
+  theme(
+    panel.grid       = element_blank(),
+    axis.text        = element_text(size = 12),
+    strip.background = element_rect(fill = "grey92", colour = NA),
+    strip.text       = element_text(size = 11, face = "bold"),
+    legend.text      = element_text(size = 10),
+    legend.title     = element_text(size = 10, face = "bold")
+  )
+theme_fig1 <- theme_st   # alias for consistency with other scripts
+
+
 # =============================================================================
 # SECTION 1: idxstats + flagstat → per-MAG RPM matrix
 # =============================================================================
@@ -130,9 +143,9 @@ cat(sprintf("MAG matrix: %d samples × %d MAGs\n",
 cat("\nPer-sample RPM totals (should vary, not all 1e6):\n")
 print(summary(rowSums(mag_mat_rpm)))
 
-# write_csv(
+# saveRDS(
 #   as.data.frame(mag_mat_rpm) %>% rownames_to_column("sample"),
-#   file.path(out_tab, "MAG_backmap_abundance_matrix_RPM.csv")
+#   file.path(my_tab, "MAG_backmap_abundance_matrix_RPM.rds")
 # )
 
 # =============================================================================
@@ -173,6 +186,8 @@ print(colnames(meta_raw))
 # BAM sample names from minimap2 are doubled: SAMPLE_SAMPLE
 meta <- meta_raw %>%
   mutate(sample_dup = paste0(sample, "_", sample))
+
+# saveRDS(meta, file.path(my_tab, "MAG_meta.rds"))
 
 # Hard sanity checks BEFORE filtering — surface naming mismatches
 miss_in_mat  <- setdiff(meta$sample_dup, rownames(mag_mat_rpm))
@@ -290,27 +305,24 @@ dbrda_results <- tibble(
   test_type    = "marginal (Type III)"
 )
 
-write_csv(dbrda_results, file.path(TAB_DIR, "MAG_backmap_dbRDA_results.csv"))
+# write_csv(dbrda_results, file.path(out_tab, "MAG_backmap_dbRDA_results.csv"))
 
 # Save a snapshot for the downstream sections (6, 7) to consume
-saveRDS(
-  list(
-    mag_mat_rpm  = mag_mat_rpm,
-    mag_mat_rpkm = mag_mat_rpkm,
-    mag_hell     = mag_hell,
-    meta         = meta,
-    dbrda_env    = dbrda_env,
-    dbrda_dep    = dbrda_dep,
-    perm_env     = perm_env,
-    perm_dep     = perm_dep,
-    flagstat     = flagstat,
-    mapping_qc   = mapping_qc
-  ),
-  file.path(TAB_DIR, "MAG_backmap_section3_snapshot.rds")
-)
-
-cat("Section 3 snapshot written.\n")
-
+# saveRDS(
+#   list(
+#     mag_mat_rpm  = mag_mat_rpm,
+#     mag_mat_rpkm = mag_mat_rpkm,
+#     mag_hell     = mag_hell,
+#     meta         = meta,
+#     dbrda_env    = dbrda_env,
+#     dbrda_dep    = dbrda_dep,
+#     perm_env     = perm_env,
+#     perm_dep     = perm_dep,
+#     flagstat     = flagstat,
+#     mapping_qc   = mapping_qc
+#   ),
+#   file.path(out_rds, "MAG_backmap_section3_snapshot.rds")
+# )
 # =============================================================================
 # SECTION 4: dbRDA ordination plot
 # =============================================================================
@@ -352,10 +364,10 @@ p_ord <- ggplot(ord_df, aes(x = dbRDA1, y = dbRDA2)) +
     plot.subtitle = element_text(size = 8, colour = "grey30")
   )
 
-ggsave(file.path(FIG_DIR, "MAG_backmap_dbRDA_ordination.png"),
-       p_ord, width = 6, height = 4, dpi = 300)
-ggsave(file.path(FIG_DIR, "MAG_backmap_dbRDA_ordination.svg"),
-       p_ord, width = 6, height = 4)
+# ggsave(file.path(out_fig, "MAG_backmap_dbRDA_ordination.png"),
+#        p_ord, width = 6, height = 4, dpi = 300)
+# ggsave(file.path(out_fig, "MAG_backmap_dbRDA_ordination.svg"),
+#        p_ord, width = 6, height = 4)
 
 ## 1) Site scores
 scores_sites <- scores(dbrda_env, display = "sites", choices = 1:2)
@@ -507,15 +519,16 @@ p_ord2 <- ggplot(ord_df, aes(x = dbRDA1, y = dbRDA2)) +
     legend.position = "none"
   )
 
-ggsave(
-  file.path(FIG_DIR, "MAG_backmap_dbRDA_ordination_improved_noLeg.png"),
-  p_ord2, w = 3, h = 3, dpi = 300
-)
+# ggsave(
+#   file.path(out_fig, "MAG_backmap_dbRDA_ordination_improved_noLeg.png"),
+#   p_ord2, w = 3, h = 3, dpi = 300
+# )
 
-ggsave(
-  file.path(FIG_DIR, "MAG_backmap_dbRDA_ordination_improved_noLeg.svg"),
-  p_ord2, w = 3, h = 3
-)
+# ggsave(
+#   file.path(out_fig, "MAG_backmap_dbRDA_ordination_improved_noLeg.svg"),
+#   p_ord2, w = 3, h = 3
+# )
+
 # =============================================================================
 # SECTION 6: MAG-level depth tests
 #
@@ -524,1011 +537,1004 @@ ggsave(
 # Level 4: within-site stratified Mantel  (BC on raw RPM)
 # Level 5: distance to Marine / Freshwater centroids  (BC on raw RPM)
 # =============================================================================
-
-# Site palette (define once if not in your global setup)
-if (!exists("cols_site")) {
-  cols_site <- c(J1 = "#1B9E77", J3 = "#D95F02", J4 = "#7570B3")  # ColorBrewer Dark2
-}
-
-# ── Level 0: depth-range diagnostic ──────────────────────────────────────────
-trans_meta_mag <- meta %>% filter(environment == "Transient")
-
-depth_site_check_mag <- trans_meta_mag %>%
-  group_by(site) %>%
-  summarise(
-    n          = n(),
-    depth_min  = min(depth_cm),
-    depth_max  = max(depth_cm),
-    depth_mean = round(mean(depth_cm), 1),
-    .groups    = "drop"
-  )
-
-cat("\n── Depth ranges per site (Transient, MAG profiles) ──\n")
-print(depth_site_check_mag)
-cat("Ranges are non-overlapping → depth and site are confounded within Transient.\n",
-    "Within-site stratified Mantel (Level 4) is the unconfounded primary test.\n\n")
-
-p_depth_ranges_mag <- trans_meta_mag %>%
-  ggplot(aes(x = depth_cm, y = reorder(site, as.numeric(site)), fill = site)) +
-  geom_errorbarh(
-    data = depth_site_check_mag,
-    aes(xmin = depth_min, xmax = depth_max,
-        y = reorder(site, depth_mean)),
-    height = 0.25, linewidth = 1.0, colour = "grey25",
-    inherit.aes = FALSE
-  ) +
-  geom_jitter(height = 0.12, size = 3, alpha = 0.85,
-              pch = 21, colour = "grey25", stroke = 0.3) +
-  scale_fill_manual(values = cols_site, guide = "none") +
-  labs(
-    x = "Sediment depth (cm)", y = "Site",
-    caption = paste0(
-      "Transient samples (MAG profiles, n=", nrow(trans_meta_mag), ").\n",
-      "Within Transient, depth ranges do not overlap across sites."
-    )
-  ) +
-  theme_fig1
-
-ggsave(file.path(FIG_DIR, "MAG_FigS_depth_site_ranges.png"),
-       p_depth_ranges_mag, width = 3.2, height = 2.8, dpi = 300)
-
-
-# ── Level 1: PERMANOVA on Transient (depth + site, marginal) ─────────────────
-mag_trans      <- mag_mat_rpm[trans_meta_mag$sample_dup, , drop = FALSE]
-mag_trans_hell <- decostand(mag_trans, "hellinger")
-
-# Hellinger distance = Euclidean on Hellinger-transformed values
-dist_trans <- vegdist(mag_trans_hell, method = "euclidean")
-
-set.seed(42)
-perm_trans_mag <- adonis2(
-  dist_trans ~ depth_cm + site,
-  data         = trans_meta_mag,
-  permutations = 9999,
-  by           = "margin"
-)
-
-cat("\n── PERMANOVA (Transient, by = margin, Hellinger distance) ──\n")
-print(perm_trans_mag)
-
-write_csv(
-  as.data.frame(perm_trans_mag) %>% rownames_to_column("term"),
-  file.path(TAB_DIR, "MAG_PERMANOVA_Transient_depth_site.csv")
-)
-
-cat(sprintf(
-  "\nMAG PERMANOVA (margin): R\u00B2(depth) = %.3f, p = %.4f  |  R\u00B2(site) = %.3f, p = %.4f\n\n",
-  perm_trans_mag["depth_cm", "R2"], perm_trans_mag["depth_cm", "Pr(>F)"],
-  perm_trans_mag["site",     "R2"], perm_trans_mag["site",     "Pr(>F)"]
-))
-
-
-# ── Level 4: Within-site stratified Mantel ───────────────────────────────────
-bc_full_mag    <- as.matrix(vegdist(mag_mat_rpm, method = "bray"))
-sites_vec_mag  <- unique(trans_meta_mag$site)
-
-within_site_pairs_mag <- do.call(rbind, lapply(sites_vec_mag, function(s) {
-  samp_s <- trans_meta_mag$sample_dup[trans_meta_mag$site == s]
-  if (length(samp_s) < 2) return(NULL)
-  
-  idx <- combn(seq_along(samp_s), 2)
-  s1  <- samp_s[idx[1, ]]
-  s2  <- samp_s[idx[2, ]]
-  
-  data.frame(
-    site       = s,
-    s1         = s1,
-    s2         = s2,
-    bc_dist    = mapply(function(a, b) bc_full_mag[a, b], s1, s2),
-    depth_dist = abs(
-      trans_meta_mag$depth_cm[match(s1, trans_meta_mag$sample_dup)] -
-        trans_meta_mag$depth_cm[match(s2, trans_meta_mag$sample_dup)]
-    ),
-    stringsAsFactors = FALSE
-  )
-}))
-
-cat("── Within-site pairs built (MAG) ──\n")
-print(within_site_pairs_mag %>% count(site))
-cat(sprintf("Total pairs: %d  |  zero-depth pairs: %d  |  NA bc_dist: %d\n",
-            nrow(within_site_pairs_mag),
-            sum(within_site_pairs_mag$depth_dist == 0),
-            sum(is.na(within_site_pairs_mag$bc_dist))))
-
-# Stratified permutation test: depth permuted WITHIN site blocks only
-set.seed(42)
-n_perm_mag <- 9999
-
-obs_r_mag <- cor(within_site_pairs_mag$depth_dist,
-                 within_site_pairs_mag$bc_dist,
-                 method = "spearman")
-
-perm_r_mag <- replicate(n_perm_mag, {
-  perm_depth <- ave(within_site_pairs_mag$depth_dist,
-                    within_site_pairs_mag$site,
-                    FUN = function(x) sample(x))
-  cor(perm_depth, within_site_pairs_mag$bc_dist, method = "spearman")
-})
-
-p_val_mag <- mean(abs(perm_r_mag) >= abs(obs_r_mag))
-
-cat(sprintf("\n── Pooled within-site stratified Mantel (MAG) ──\n"))
-cat(sprintf("Spearman r:  %.4f\n", obs_r_mag))
-cat(sprintf("p-value:     %.4f  (n_perm = %d)\n", p_val_mag, n_perm_mag))
-
-write_csv(
-  tibble(
-    test         = "within_site_stratified_mantel_MAG",
-    r            = obs_r_mag,
-    p            = p_val_mag,
-    permutations = n_perm_mag,
-    n_pairs      = nrow(within_site_pairs_mag),
-    note         = "depth permuted within site blocks only"
-  ),
-  file.path(TAB_DIR, "MAG_Mantel_withinSite_stratified.csv")
-)
-
-# Per-site Spearman (cor.test for nominal p-values)
-site_cors_mag <- within_site_pairs_mag %>%
-  group_by(site) %>%
-  summarise(
-    n_pairs    = n(),
-    r_spearman = cor(depth_dist, bc_dist, method = "spearman"),
-    p_value    = tryCatch(
-      cor.test(depth_dist, bc_dist, method = "spearman", exact = FALSE)$p.value,
-      error = function(e) NA_real_
-    ),
-    .groups = "drop"
-  )
-
-cat("\n── Per-site Spearman (MAG, depth-dist vs BC-dist) ──\n")
-print(as.data.frame(site_cors_mag), digits = 3)
-write_csv(site_cors_mag, file.path(TAB_DIR, "MAG_Mantel_withinSite_perSite.csv"))
-
-# Within-site Mantel scatter — robust annotation positioning via Inf placement
-site_mantel_anno_mag <- site_cors_mag %>%
-  mutate(
-    label = sprintf(
-      "%s: r=%.2f, p=%s (n=%d pairs)",
-      site,
-      r_spearman,
-      ifelse(p_value < 0.001, "<0.001", sprintf("%.3f", p_value)),
-      n_pairs
-    )
-  )
-
-pooled_label <- sprintf(
-  "Pooled within-site Mantel\nr = %.3f,  p = %.4f  (n=%d pairs, %d perms)",
-  obs_r_mag, p_val_mag, nrow(within_site_pairs_mag), n_perm_mag
-)
-
-site_mantel_anno_mag <- site_cors_mag %>%
-  mutate(
-    label = sprintf("%s: r=%.2f, p=%s (n=%d pairs)",
-                    site, r_spearman,
-                    ifelse(p_value < 0.001, "<0.001", sprintf("%.3f", p_value)),
-                    n_pairs),
-    vjust_val = -0.5 - 1.5 * (as.numeric(factor(site)) - 1)
-  )
-
-
-p_within_mantel_mag <- ggplot(
-  within_site_pairs_mag,
-  aes(x = depth_dist, y = bc_dist, colour = site, shape = site, fill = site)
-) +
-  geom_smooth(method = "lm", se = TRUE,
-              linewidth = 0.7, alpha = 0.12, show.legend = FALSE) +
-  geom_point(colour = "grey25", alpha = 0.7, size = 2, stroke = 0.3) +
-  scale_colour_manual(values = cols_site, name = "Site") +
-  scale_fill_manual(values = cols_site, guide = "none") +
-  scale_shape_manual(values = c(J1 = 21, J3 = 22, J4 = 24), name = "Site") +
-  annotate("label",
-           x = -Inf, y = Inf, hjust = -0.05, vjust = 1.2,
-           label = pooled_label,
-           size = 2.8, colour = "grey15",
-           fill = alpha("white", 0.85), label.size = 0.2,
-           lineheight = 1.0) +
-  # inside the plot:
-  geom_text(
-    data = site_mantel_anno_mag,
-    aes(label = label, colour = site, vjust = vjust_val),
-    x = Inf, y = -Inf, hjust = 1.05,
-    size = 2.7, fontface = "italic",
-    inherit.aes = FALSE, show.legend = FALSE
-  )+
-  labs(
-    title    = "Within-site depth–community distance (MAG profiles)",
-    subtitle = "Transient samples; site confound removed by within-site pairing",
-    x = "Depth distance within site (cm)",
-    y = "Bray-Curtis dissimilarity"
-  ) +
-  theme_fig1 +
-  theme(legend.position = "none")
-
-ggsave(file.path(FIG_DIR, "MAG_FigS_within_site_mantel.png"),
-       p_within_mantel_mag, width = 4, height = 3.2, dpi = 300)
-
-# ── Level 5: distance to Marine / Freshwater centroids per site ──────────────
-marine_by_site_mag <- meta %>%
-  filter(environment == "Marine") %>%
-  group_by(site) %>%
-  summarise(refs = list(sample_dup), .groups = "drop")
-
-fresh_by_site_mag <- meta %>%
-  filter(environment == "Freshwater") %>%
-  group_by(site) %>%
-  summarise(refs = list(sample_dup), .groups = "drop")
-
-get_refs_mag <- function(lookup, site_val) {
-  idx <- which(as.character(lookup$site) == as.character(site_val))
-  if (length(idx) == 0) character(0) else lookup$refs[[idx]]
-}
-
-# Transient samples only
-dist_corrected_mag <- lapply(seq_len(nrow(trans_meta_mag)), function(i) {
-  s      <- trans_meta_mag$sample_dup[i]
-  site_i <- as.character(trans_meta_mag$site[i])
-  
-  d_mar <- {
-    r <- get_refs_mag(marine_by_site_mag, site_i)
-    if (length(r) > 0) mean(bc_full_mag[s, r, drop = FALSE]) else NA_real_
-  }
-  d_fw <- {
-    r <- get_refs_mag(fresh_by_site_mag, site_i)
-    if (length(r) > 0) mean(bc_full_mag[s, r, drop = FALSE]) else NA_real_
-  }
-  
-  mar_frac <- if (!is.na(d_mar) && !is.na(d_fw)) {
-    (1 - d_mar) / ((1 - d_mar) + (1 - d_fw))
-  } else NA_real_
-  
-  data.frame(
-    sample          = s,
-    site            = site_i,
-    depth_mid_cm    = trans_meta_mag$depth_cm[i],
-    mean_bc_marine  = round(d_mar, 3),
-    mean_bc_fresh   = round(d_fw, 3),
-    marine_fraction = round(mar_frac, 3),
-    has_marine_ref  = !is.na(d_mar)
-  )
-}) %>% bind_rows()
-
-corrected_site_cor_mag <- dist_corrected_mag %>%
-  filter(has_marine_ref) %>%
-  group_by(site) %>%
-  summarise(
-    n            = n(),
-    rho_mar_frac = suppressWarnings(
-      cor(marine_fraction, depth_mid_cm,
-          method = "spearman", use = "complete.obs")
-    ),
-    p_mar_frac   = suppressWarnings(
-      cor.test(marine_fraction, depth_mid_cm,
-               method = "spearman", exact = FALSE)$p.value
-    ),
-    rho_fresh    = suppressWarnings(
-      cor(mean_bc_fresh, depth_mid_cm,
-          method = "spearman", use = "complete.obs")
-    ),
-    p_fresh      = suppressWarnings(
-      cor.test(mean_bc_fresh, depth_mid_cm,
-               method = "spearman", exact = FALSE)$p.value
-    ),
-    .groups = "drop"
-  )
-
-cat("\n── Centroid correlations within site (MAG, Transient only) ──\n")
-print(as.data.frame(corrected_site_cor_mag))
-
-write_csv(dist_corrected_mag,
-          file.path(TAB_DIR, "MAG_DistToCentroids.csv"))
-write_csv(corrected_site_cor_mag,
-          file.path(TAB_DIR, "MAG_CentroidCorrelation_withinSite.csv"))
-
-# J1 fallback: no Marine reference at J1 → FW-distance correlation only
-j1_df_mag <- dist_corrected_mag %>% filter(site == "J1")
-ct_j1_mag <- suppressWarnings(
-  cor.test(j1_df_mag$mean_bc_fresh, j1_df_mag$depth_mid_cm,
-           method = "spearman", exact = FALSE)
-)
-cat(sprintf("J1 (no Marine ref): FW distance vs depth  rho=%.3f, p=%.4f  (n=%d)\n",
-            ct_j1_mag$estimate, ct_j1_mag$p.value, nrow(j1_df_mag)))
-
-# ── All samples per site (Marine + Transient + Freshwater) ───────────────────
-
-build_succession_mag <- function(site_id) {
-  mar_ref <- meta$sample_dup[
-    meta$site == site_id & meta$environment == "Marine"
-  ]
-  fw_ref  <- meta$sample_dup[
-    meta$site == site_id & meta$environment == "Freshwater"
-  ]
-  
-  df <- meta %>%
-    filter(site == site_id) %>%
-    arrange(depth_cm)
-  
-  df$dist_marine <- if (length(mar_ref) > 0)
-    rowMeans(bc_full_mag[df$sample_dup, mar_ref, drop = FALSE]) else NA_real_
-  
-  df$dist_freshwater <- if (length(fw_ref) > 0)
-    rowMeans(bc_full_mag[df$sample_dup, fw_ref, drop = FALSE]) else NA_real_
-  
-  df$marine_frac <- if (length(mar_ref) > 0 && length(fw_ref) > 0)
-    round((1 - df$dist_marine) /
-            ((1 - df$dist_marine) + (1 - df$dist_freshwater)), 3) else NA_real_
-  
-  df
-}
-
-succession_all_mag <- bind_rows(
-  build_succession_mag("J1"),
-  build_succession_mag("J3"),
-  build_succession_mag("J4")
-) %>%
-  mutate(
-    environment = factor(environment, levels = env_order),
-    site        = factor(site, levels = c("J3", "J4", "J1"))
-  )
-
-write_csv(succession_all_mag,
-          file.path(TAB_DIR, "MAG_Succession_allSamples.csv"))
-
-# Helper to format labels for J3/J4
-fmt_ann <- function(row) {
-  sprintf(
-    "marine frac: \u03c1=%.2f, p=%s\nFW dist: \u03c1=%.2f, p=%s",
-    row$rho_mar_frac,
-    ifelse(row$p_mar_frac < 0.001, "<0.001", sprintf("%.3f", row$p_mar_frac)),
-    row$rho_fresh,
-    ifelse(row$p_fresh    < 0.001, "<0.001", sprintf("%.3f", row$p_fresh))
-  )
-}
-
-ann_df_mag <- corrected_site_cor_mag %>%
-  filter(site %in% c("J3", "J4")) %>%
-  rowwise() %>%
-  mutate(label = fmt_ann(pick(everything()))) %>%
-  ungroup() %>%
-  mutate(site = factor(site, levels = c("J3", "J4", "J1")))
-
-ann_df_mag_J3 <- ann_df_mag %>% filter(site == "J3")
-ann_df_mag_J4 <- ann_df_mag %>% filter(site == "J4")
-
-# ── J3: marine similarity fraction vs depth ──────────────────────────────────
-p_J3_frac_mag <- succession_all_mag %>%
-  filter(site == "J3", !is.na(marine_frac)) %>%
-  ggplot(aes(x = depth_cm, y = marine_frac, fill = environment)) +
-  geom_hline(yintercept = 0.5, linetype = "dotted",
-             colour = "grey55", linewidth = 0.4) +
-  geom_smooth(aes(group = 1),
-              method = "lm", se = TRUE,
-              colour = "grey25", fill = "grey75",
-              linewidth = 0.6, alpha = 0.15, linetype = "dashed") +
-  geom_point(size = 3, alpha = 0.9, pch = 21,
-             colour = "grey25", stroke = 0.3) +
-  geom_text(
-    data = ann_df_mag_J3,
-    aes(label = label),
-    x = -Inf, y = -Inf, hjust = -0.05, vjust = -0.2,
-    inherit.aes = FALSE,
-    size = 2.6, colour = "grey25", fontface = "italic"
-  ) +
-  scale_fill_manual(values = cols_env, name = "Environment") +
-  labs(
-    x = "Sediment depth (cm)",
-    y = "Marine similarity fraction (MAG Bray–Curtis)",
-    subtitle = sprintf("J3 (n=%d)", sum(succession_all_mag$site == "J3" &
-                                          !is.na(succession_all_mag$marine_frac)))
-  ) +
-  theme_fig1 +
-  theme(
-    legend.position = "none",
-    axis.text.x = element_text(angle = 45, hjust = 1),
-    strip.text = element_text(size = 10.5)
-  )
-
-ggsave(file.path(FIG_DIR, "MAG_Fig1D_succession_J3.svg"),
-       p_J3_frac_mag, width = 2.5, height = 2.5)
-ggsave(file.path(FIG_DIR, "MAG_Fig1D_succession_J3.png"),
-       p_J3_frac_mag, width = 2.5, height = 2.5, dpi = 300)
-
-# ── J4: marine similarity fraction vs depth ──────────────────────────────────
-p_J4_frac_mag <- succession_all_mag %>%
-  filter(site == "J4", !is.na(marine_frac)) %>%
-  ggplot(aes(x = depth_cm, y = marine_frac, fill = environment)) +
-  geom_hline(yintercept = 0.5, linetype = "dotted",
-             colour = "grey55", linewidth = 0.4) +
-  geom_smooth(aes(group = 1),
-              method = "lm", se = TRUE,
-              colour = "grey25", fill = "grey75",
-              linewidth = 0.6, alpha = 0.15, linetype = "dashed") +
-  geom_point(size = 3, alpha = 0.9, pch = 21,
-             colour = "grey25", stroke = 0.3) +
-  geom_text(
-    data = ann_df_mag_J4,
-    aes(label = label),
-    x = -Inf, y = -Inf, hjust = -0.05, vjust = -0.2,
-    inherit.aes = FALSE,
-    size = 2.6, colour = "grey25", fontface = "italic"
-  ) +
-  scale_fill_manual(values = cols_env, name = "Environment") +
-  labs(
-    x = "Sediment depth (cm)",
-    y = "Marine similarity fraction (MAG Bray–Curtis)",
-    subtitle = sprintf("J4 (n=%d)", sum(succession_all_mag$site == "J4" &
-                                          !is.na(succession_all_mag$marine_frac)))
-  ) +
-  theme_fig1 +
-  theme(
-    legend.position = "none",
-    axis.text.x = element_text(angle = 45, hjust = 1),
-    strip.text = element_text(size = 10.5)
-  )
-
-ggsave(file.path(FIG_DIR, "MAG_Fig1D_succession_J4.svg"),
-       p_J4_frac_mag, width = 2.5, height = 2.5)
-ggsave(file.path(FIG_DIR, "MAG_Fig1D_succession_J4.png"),
-       p_J4_frac_mag, width = 2.5, height = 2.5, dpi = 300)
-
-
-j1_df_mag <- dist_corrected_mag %>% filter(site == "J1")
-ct_j1_mag <- suppressWarnings(
-  cor.test(j1_df_mag$mean_bc_fresh, j1_df_mag$depth_mid_cm,
-           method = "spearman", exact = FALSE)
-)
-
-# ── J1: freshwater similarity / distance only (no Marine reference) ──────────
-p_j1_mag  <- succession_all_mag %>%
-  filter(site == "J1") %>%
-  ggplot(aes(x = depth_cm, y = dist_freshwater, fill = environment)) +
-  geom_smooth(method = "lm", se = TRUE,
-              colour = "grey25", fill = "grey75",
-              linewidth = 0.6, alpha = 0.15, linetype = "dashed") +
-  geom_point(size = 3, alpha = 0.9, pch = 21,
-             colour = "grey25", stroke = 0.3) +
-  annotate(
-    "text",
-    x = -Inf, y = Inf, hjust = -0.05, vjust = 1.2,
-    label = sprintf(
-      "FW dist vs depth\n\u03c1=%.2f, p=%s  (n=%d)\n(no Marine ref at J1)",
-      ct_j1_mag$estimate,
-      ifelse(ct_j1_mag$p.value < 0.001, "<0.001",
-             sprintf("%.3f", ct_j1_mag$p.value)),
-      nrow(j1_df_mag)
-    ),
-    size = 2.6, colour = "grey25", fontface = "italic",
-    lineheight = 1.0
-  ) +
-  scale_fill_manual(values = cols_env, name = "Environment") +
-  labs(
-    x = "Sediment depth (cm)",
-    y = "Bray–Curtis distance to Freshwater centroid",
-    subtitle = sprintf("J1 (n=%d, no Marine reference)", nrow(j1_df_mag))
-  ) +
-  theme_fig1 +
-  theme(
-    legend.position = "none",
-    axis.text.x = element_text(angle = 45, hjust = 1),
-    strip.text = element_text(size = 10.5)
-  )
-
-ggsave(file.path(FIG_DIR, "MAG_Fig1D_succession_J1.svg"),
-       p_j1_mag, width = 2.5, height = 2.5)
-ggsave(file.path(FIG_DIR, "MAG_Fig1D_succession_J1.png"),
-       p_j1_mag, width = 2.5, height = 2.5, dpi = 300)
-
-# ── Save Section 6 snapshot for downstream / manuscript ──────────────────────
-saveRDS(
-  list(
-    perm_trans_mag        = perm_trans_mag,
-    within_site_pairs_mag = within_site_pairs_mag,
-    site_cors_mag         = site_cors_mag,
-    pooled_mantel         = list(r = obs_r_mag, p = p_val_mag,
-                                 n_pairs = nrow(within_site_pairs_mag),
-                                 n_perm  = n_perm_mag),
-    dist_corrected_mag    = dist_corrected_mag,
-    corrected_site_cor_mag = corrected_site_cor_mag,
-    j1_fw_only            = list(rho = unname(ct_j1_mag$estimate),
-                                 p   = ct_j1_mag$p.value,
-                                 n   = nrow(j1_df_mag)),
-    succession_all_mag    = succession_all_mag
-  ),
-  file.path(TAB_DIR, "MAG_backmap_section6_snapshot.rds")
-)
-
-cat("\nSection 6 complete. Snapshot written.\n")
-cat("→ Replace stale manuscript paragraphs with the numbers above.\n")
-
-
-# cleaned plots 
-# ---------------- MAG: Level 4 — within-site stratified Mantel (match sediment style) ----
-
-# Bray–Curtis on MAG matrix (already computed above)
-bc_full_mag <- as.matrix(vegdist(mag_mat_rpm, method = "bray"))
-
-sites_vec_mag <- unique(trans_meta_mag$site)
-
-within_site_pairs_mag <- do.call(rbind, lapply(sites_vec_mag, function(s) {
-  samp_s <- trans_meta_mag$sample_dup[trans_meta_mag$site == s]
-  cat(sprintf("MAG site %s: %d samples\n", s, length(samp_s)))
-  if (length(samp_s) < 2) return(NULL)
-  
-  idx <- combn(seq_along(samp_s), 2)
-  s1  <- samp_s[idx[1, ]]
-  s2  <- samp_s[idx[2, ]]
-  
-  bc_vec <- mapply(function(a, b) bc_full_mag[a, b], s1, s2)
-  depth_vec <- abs(
-    trans_meta_mag$depth_cm[match(s1, trans_meta_mag$sample_dup)] -
-      trans_meta_mag$depth_cm[match(s2, trans_meta_mag$sample_dup)]
-  )
-  
-  data.frame(
-    site       = s,
-    s1         = s1,
-    s2         = s2,
-    bc_dist    = bc_vec,
-    depth_dist = depth_vec,
-    stringsAsFactors = FALSE
-  )
-}))
-
-cat("\n=== MAG within-site pairs built ===\n")
-cat(sprintf("Total pairs: %d\n", nrow(within_site_pairs_mag)))
-print(within_site_pairs_mag %>% count(site))
-cat(sprintf("NAs in bc_dist:    %d\n", sum(is.na(within_site_pairs_mag$bc_dist))))
-cat(sprintf("NAs in depth_dist: %d\n", sum(is.na(within_site_pairs_mag$depth_dist))))
-cat(sprintf("Zero depth pairs:  %d\n",
-            sum(within_site_pairs_mag$depth_dist == 0)))
-
-set.seed(42)
-n_perm_mag <- 9999
-
-obs_r_mag <- cor(within_site_pairs_mag$depth_dist,
-                 within_site_pairs_mag$bc_dist,
-                 method = "spearman")
-
-perm_r_mag <- replicate(n_perm_mag, {
-  perm_depth <- ave(within_site_pairs_mag$depth_dist,
-                    within_site_pairs_mag$site,
-                    FUN = function(x) sample(x))
-  cor(perm_depth, within_site_pairs_mag$bc_dist, method = "spearman")
-})
-
-p_val_mag <- mean(abs(perm_r_mag) >= abs(obs_r_mag))
-
-cat("\n=== MAG within-site stratified Mantel ===\n")
-cat(sprintf("Observed Spearman r: %.4f\n", obs_r_mag))
-cat(sprintf("Permutation p-value: %.4f  (n_perm = %d)\n",
-            p_val_mag, n_perm_mag))
-
-write_csv(
-  tibble(
-    test         = "within_site_stratified_mantel_MAG",
-    r            = obs_r_mag,
-    p            = p_val_mag,
-    permutations = n_perm_mag,
-    n_pairs      = nrow(within_site_pairs_mag),
-    note         = "depth permuted within site blocks only"
-  ),
-  file.path(TAB_DIR, "MAG_Mantel_withinSite_stratified.csv")
-)
-
-site_cors_mag <- within_site_pairs_mag %>%
-  group_by(site) %>%
-  summarise(
-    n_pairs    = n(),
-    r_spearman = cor(depth_dist, bc_dist, method = "spearman"),
-    p_value    = tryCatch(
-      cor.test(depth_dist, bc_dist, method = "spearman", exact = FALSE)$p.value,
-      error = function(e) NA_real_
-    ),
-    .groups = "drop"
-  )
-write_csv(site_cors_mag,
-          file.path(TAB_DIR, "MAG_Mantel_withinSite_perSite.csv"))
-
-cat("\n=== MAG per-site Spearman r (depth vs BC distance) ===\n")
-print(as.data.frame(site_cors_mag), digits = 3)
-
-# --- Plot: enforce same look and axis ranges as sediment 'p_within_mantel' ----
-x_max_mag <- max(within_site_pairs_mag$depth_dist, na.rm = TRUE)
-y_max_mag <- max(within_site_pairs_mag$bc_dist,    na.rm = TRUE)
-
-site_mantel_anno_mag <- within_site_pairs_mag %>%
-  group_by(site) %>%
-  summarise(
-    r_site = cor(bc_dist, depth_dist, method = "spearman"),
-    p_site = tryCatch(
-      cor.test(bc_dist, depth_dist, method = "spearman", exact = FALSE)$p.value,
-      error = function(e) NA_real_
-    ),
-    n      = n(),
-    .groups = "drop"
-  ) %>%
-  mutate(
-    label = sprintf(
-      "%s: r=%.2f, p=%s (n=%d)",
-      site, r_site,
-      ifelse(p_site < 0.001, "<0.001", sprintf("%.3f", p_site)),
-      n
-    ),
-    y_pos = c(0.16, 0.22, 0.28)[match(site, c("J1", "J3", "J4"))]
-  )
-
-p_within_mantel_mag <- ggplot(
-  within_site_pairs_mag,
-  aes(x = depth_dist, y = bc_dist, colour = site, shape = site)
-) +
-  geom_smooth(
-    aes(group = site, fill = site),
-    method      = "lm",
-    se          = TRUE,
-    linewidth   = 0.8,
-    alpha       = 0.12,
-    show.legend = FALSE
-  ) +
-  geom_point(aes(fill = site),
-             colour = "black",
-             alpha  = 0.55,
-             size   = 2) +
-  geom_text(
-    data  = site_mantel_anno_mag,
-    aes(x = x_max_mag * 0.98,
-        y = y_pos,
-        label = label,
-        colour = site),
-    hjust       = 1,
-    size        = 3,
-    fontface    = "italic",
-    show.legend = FALSE
-  ) +
-  annotate(
-    "label",
-    x          = 1,
-    y          = y_max_mag * 0.97,
-    hjust      = 0,
-    vjust      = 1,
-    size       = 3.2,
-    colour     = "grey10",
-    fill       = alpha("white", 0.8),
-    label.size = 0.25,
-    label      = sprintf(
-      "Pooled within-site Mantel\nr = %.3f,  p = %.4f  (n=%d pairs, %d perms)",
-      obs_r_mag, p_val_mag, nrow(within_site_pairs_mag), n_perm_mag
-    )
-  ) +
-  scale_colour_manual(values = cols_site, name = "Site") +
-  scale_fill_manual(values = cols_site, guide = "none") +
-  scale_shape_manual(values = c(J1 = 21, J3 = 22, J4 = 24), name = "Site") +
-  labs(
-    title    = "Within-site depth–community distance (MAG profiles)",
-    subtitle = "Transient environment only — site confound removed by stratification",
-    x        = "Depth distance within site (cm)",
-    y        = "Bray–Curtis dissimilarity",
-    caption  = paste0(
-      "Each point = one pair of Transient samples from the same site (MAG community).  ",
-      "Spearman r and p per site from cor.test(); pooled r and p from stratified ",
-      "permutation test (depth shuffled within site blocks only, 9,999 permutations).  ",
-      "Lines = per-site OLS fits with 95% CI.  ",
-      "Screening only — no aDNA damage authentication."
-    )
-  ) +
-  theme_fig1 +
-  theme(
-    plot.caption   = element_text(size = 7, colour = "grey50", lineheight = 1.3),
-    legend.position = "none"
-  )
-
-save_panel(p_within_mantel_mag, "MAG_FigS_within_site_mantel", w = 3, h = 3)
+# 
+# # Site palette (define once if not in your global setup)
+# if (!exists("cols_site")) {
+#   cols_site <- c(J1 = "#1B9E77", J3 = "#D95F02", J4 = "#7570B3")  # ColorBrewer Dark2
+# }
+# 
+# # ── Level 0: depth-range diagnostic ──────────────────────────────────────────
+# trans_meta_mag <- meta %>% filter(environment == "Transient")
+# 
+# depth_site_check_mag <- trans_meta_mag %>%
+#   group_by(site) %>%
+#   summarise(
+#     n          = n(),
+#     depth_min  = min(depth_cm),
+#     depth_max  = max(depth_cm),
+#     depth_mean = round(mean(depth_cm), 1),
+#     .groups    = "drop"
+#   )
+# 
+# cat("\n── Depth ranges per site (Transient, MAG profiles) ──\n")
+# print(depth_site_check_mag)
+# cat("Ranges are non-overlapping → depth and site are confounded within Transient.\n",
+#     "Within-site stratified Mantel (Level 4) is the unconfounded primary test.\n\n")
+# 
+# p_depth_ranges_mag <- trans_meta_mag %>%
+#   ggplot(aes(x = depth_cm, y = reorder(site, as.numeric(site)), fill = site)) +
+#   geom_errorbarh(
+#     data = depth_site_check_mag,
+#     aes(xmin = depth_min, xmax = depth_max,
+#         y = reorder(site, depth_mean)),
+#     height = 0.25, linewidth = 1.0, colour = "grey25",
+#     inherit.aes = FALSE
+#   ) +
+#   geom_jitter(height = 0.12, size = 3, alpha = 0.85,
+#               pch = 21, colour = "grey25", stroke = 0.3) +
+#   scale_fill_manual(values = cols_site, guide = "none") +
+#   labs(
+#     x = "Sediment depth (cm)", y = "Site",
+#     caption = paste0(
+#       "Transient samples (MAG profiles, n=", nrow(trans_meta_mag), ").\n",
+#       "Within Transient, depth ranges do not overlap across sites."
+#     )
+#   ) +
+#   theme_fig1
+# 
+# # ggsave(file.path(out_fig, "MAG_FigS_depth_site_ranges.png"),
+# #        p_depth_ranges_mag, width = 3.2, height = 2.8, dpi = 300)
+# 
+# 
+# # ── Level 1: PERMANOVA on Transient (depth + site, marginal) ─────────────────
+# mag_trans      <- mag_mat_rpm[trans_meta_mag$sample_dup, , drop = FALSE]
+# mag_trans_hell <- decostand(mag_trans, "hellinger")
+# 
+# # Hellinger distance = Euclidean on Hellinger-transformed values
+# dist_trans <- vegdist(mag_trans_hell, method = "euclidean")
+# 
+# set.seed(42)
+# perm_trans_mag <- adonis2(
+#   dist_trans ~ depth_cm + site,
+#   data         = trans_meta_mag,
+#   permutations = 9999,
+#   by           = "margin"
+# )
+# 
+# cat("\n── PERMANOVA (Transient, by = margin, Hellinger distance) ──\n")
+# print(perm_trans_mag)
+# 
+# # write_csv(
+# #   as.data.frame(perm_trans_mag) %>% rownames_to_column("term"),
+# #   file.path(out_fig, "MAG_PERMANOVA_Transient_depth_site.csv")
+# # )
+# 
+# # ── Level 4: Within-site stratified Mantel ───────────────────────────────────
+# bc_full_mag    <- as.matrix(vegdist(mag_mat_rpm, method = "bray"))
+# sites_vec_mag  <- unique(trans_meta_mag$site)
+# 
+# within_site_pairs_mag <- do.call(rbind, lapply(sites_vec_mag, function(s) {
+#   samp_s <- trans_meta_mag$sample_dup[trans_meta_mag$site == s]
+#   if (length(samp_s) < 2) return(NULL)
+#   
+#   idx <- combn(seq_along(samp_s), 2)
+#   s1  <- samp_s[idx[1, ]]
+#   s2  <- samp_s[idx[2, ]]
+#   
+#   data.frame(
+#     site       = s,
+#     s1         = s1,
+#     s2         = s2,
+#     bc_dist    = mapply(function(a, b) bc_full_mag[a, b], s1, s2),
+#     depth_dist = abs(
+#       trans_meta_mag$depth_cm[match(s1, trans_meta_mag$sample_dup)] -
+#         trans_meta_mag$depth_cm[match(s2, trans_meta_mag$sample_dup)]
+#     ),
+#     stringsAsFactors = FALSE
+#   )
+# }))
+# 
+# cat("── Within-site pairs built (MAG) ──\n")
+# print(within_site_pairs_mag %>% count(site))
+# cat(sprintf("Total pairs: %d  |  zero-depth pairs: %d  |  NA bc_dist: %d\n",
+#             nrow(within_site_pairs_mag),
+#             sum(within_site_pairs_mag$depth_dist == 0),
+#             sum(is.na(within_site_pairs_mag$bc_dist))))
+# 
+# # Stratified permutation test: depth permuted WITHIN site blocks only
+# set.seed(42)
+# n_perm_mag <- 9999
+# 
+# obs_r_mag <- cor(within_site_pairs_mag$depth_dist,
+#                  within_site_pairs_mag$bc_dist,
+#                  method = "spearman")
+# 
+# perm_r_mag <- replicate(n_perm_mag, {
+#   perm_depth <- ave(within_site_pairs_mag$depth_dist,
+#                     within_site_pairs_mag$site,
+#                     FUN = function(x) sample(x))
+#   cor(perm_depth, within_site_pairs_mag$bc_dist, method = "spearman")
+# })
+# 
+# p_val_mag <- mean(abs(perm_r_mag) >= abs(obs_r_mag))
+# 
+# cat(sprintf("\n── Pooled within-site stratified Mantel (MAG) ──\n"))
+# cat(sprintf("Spearman r:  %.4f\n", obs_r_mag))
+# cat(sprintf("p-value:     %.4f  (n_perm = %d)\n", p_val_mag, n_perm_mag))
+# 
+# # write_csv(
+# #   tibble(
+# #     test         = "within_site_stratified_mantel_MAG",
+# #     r            = obs_r_mag,
+# #     p            = p_val_mag,
+# #     permutations = n_perm_mag,
+# #     n_pairs      = nrow(within_site_pairs_mag),
+# #     note         = "depth permuted within site blocks only"
+# #   ),
+# #   file.path(out_fig, "MAG_Mantel_withinSite_stratified.csv")
+# # )
+# 
+# # Per-site Spearman (cor.test for nominal p-values)
+# site_cors_mag <- within_site_pairs_mag %>%
+#   group_by(site) %>%
+#   summarise(
+#     n_pairs    = n(),
+#     r_spearman = cor(depth_dist, bc_dist, method = "spearman"),
+#     p_value    = tryCatch(
+#       cor.test(depth_dist, bc_dist, method = "spearman", exact = FALSE)$p.value,
+#       error = function(e) NA_real_
+#     ),
+#     .groups = "drop"
+#   )
+# 
+# cat("\n── Per-site Spearman (MAG, depth-dist vs BC-dist) ──\n")
+# print(as.data.frame(site_cors_mag), digits = 3)
+# # write_csv(site_cors_mag, file.path(out_tab, "MAG_Mantel_withinSite_perSite.csv"))
+# 
+# # Within-site Mantel scatter — robust annotation positioning via Inf placement
+# site_mantel_anno_mag <- site_cors_mag %>%
+#   mutate(
+#     label = sprintf(
+#       "%s: r=%.2f, p=%s (n=%d pairs)",
+#       site,
+#       r_spearman,
+#       ifelse(p_value < 0.001, "<0.001", sprintf("%.3f", p_value)),
+#       n_pairs
+#     )
+#   )
+# 
+# pooled_label <- sprintf(
+#   "Pooled within-site Mantel\nr = %.3f,  p = %.4f  (n=%d pairs, %d perms)",
+#   obs_r_mag, p_val_mag, nrow(within_site_pairs_mag), n_perm_mag
+# )
+# 
+# site_mantel_anno_mag <- site_cors_mag %>%
+#   mutate(
+#     label = sprintf("%s: r=%.2f, p=%s (n=%d pairs)",
+#                     site, r_spearman,
+#                     ifelse(p_value < 0.001, "<0.001", sprintf("%.3f", p_value)),
+#                     n_pairs),
+#     vjust_val = -0.5 - 1.5 * (as.numeric(factor(site)) - 1)
+#   )
+
+
+# p_within_mantel_mag <- ggplot(
+#   within_site_pairs_mag,
+#   aes(x = depth_dist, y = bc_dist, colour = site, shape = site, fill = site)
+# ) +
+#   geom_smooth(method = "lm", se = TRUE,
+#               linewidth = 0.7, alpha = 0.12, show.legend = FALSE) +
+#   geom_point(colour = "grey25", alpha = 0.7, size = 2, stroke = 0.3) +
+#   scale_colour_manual(values = cols_site, name = "Site") +
+#   scale_fill_manual(values = cols_site, guide = "none") +
+#   scale_shape_manual(values = c(J1 = 21, J3 = 22, J4 = 24), name = "Site") +
+#   annotate("label",
+#            x = -Inf, y = Inf, hjust = -0.05, vjust = 1.2,
+#            label = pooled_label,
+#            size = 2.8, colour = "grey15",
+#            fill = alpha("white", 0.85), label.size = 0.2,
+#            lineheight = 1.0) +
+#   # inside the plot:
+#   geom_text(
+#     data = site_mantel_anno_mag,
+#     aes(label = label, colour = site, vjust = vjust_val),
+#     x = Inf, y = -Inf, hjust = 1.05,
+#     size = 2.7, fontface = "italic",
+#     inherit.aes = FALSE, show.legend = FALSE
+#   )+
+#   labs(
+#     title    = "Within-site depth–community distance (MAG profiles)",
+#     subtitle = "Transient samples; site confound removed by within-site pairing",
+#     x = "Depth distance within site (cm)",
+#     y = "Bray-Curtis dissimilarity"
+#   ) +
+#   theme_fig1 +
+#   theme(legend.position = "none")
+# 
+# ggsave(file.path(FIG_DIR, "MAG_FigS_within_site_mantel.png"),
+#        p_within_mantel_mag, width = 4, height = 3.2, dpi = 300)
+
+# # ── Level 5: distance to Marine / Freshwater centroids per site ──────────────
+# marine_by_site_mag <- meta %>%
+#   filter(environment == "Marine") %>%
+#   group_by(site) %>%
+#   summarise(refs = list(sample_dup), .groups = "drop")
+# 
+# fresh_by_site_mag <- meta %>%
+#   filter(environment == "Freshwater") %>%
+#   group_by(site) %>%
+#   summarise(refs = list(sample_dup), .groups = "drop")
+# 
+# get_refs_mag <- function(lookup, site_val) {
+#   idx <- which(as.character(lookup$site) == as.character(site_val))
+#   if (length(idx) == 0) character(0) else lookup$refs[[idx]]
+# }
+# 
+# # Transient samples only
+# dist_corrected_mag <- lapply(seq_len(nrow(trans_meta_mag)), function(i) {
+#   s      <- trans_meta_mag$sample_dup[i]
+#   site_i <- as.character(trans_meta_mag$site[i])
+#   
+#   d_mar <- {
+#     r <- get_refs_mag(marine_by_site_mag, site_i)
+#     if (length(r) > 0) mean(bc_full_mag[s, r, drop = FALSE]) else NA_real_
+#   }
+#   d_fw <- {
+#     r <- get_refs_mag(fresh_by_site_mag, site_i)
+#     if (length(r) > 0) mean(bc_full_mag[s, r, drop = FALSE]) else NA_real_
+#   }
+#   
+#   mar_frac <- if (!is.na(d_mar) && !is.na(d_fw)) {
+#     (1 - d_mar) / ((1 - d_mar) + (1 - d_fw))
+#   } else NA_real_
+#   
+#   data.frame(
+#     sample          = s,
+#     site            = site_i,
+#     depth_mid_cm    = trans_meta_mag$depth_cm[i],
+#     mean_bc_marine  = round(d_mar, 3),
+#     mean_bc_fresh   = round(d_fw, 3),
+#     marine_fraction = round(mar_frac, 3),
+#     has_marine_ref  = !is.na(d_mar)
+#   )
+# }) %>% bind_rows()
+# 
+# corrected_site_cor_mag <- dist_corrected_mag %>%
+#   filter(has_marine_ref) %>%
+#   group_by(site) %>%
+#   summarise(
+#     n            = n(),
+#     rho_mar_frac = suppressWarnings(
+#       cor(marine_fraction, depth_mid_cm,
+#           method = "spearman", use = "complete.obs")
+#     ),
+#     p_mar_frac   = suppressWarnings(
+#       cor.test(marine_fraction, depth_mid_cm,
+#                method = "spearman", exact = FALSE)$p.value
+#     ),
+#     rho_fresh    = suppressWarnings(
+#       cor(mean_bc_fresh, depth_mid_cm,
+#           method = "spearman", use = "complete.obs")
+#     ),
+#     p_fresh      = suppressWarnings(
+#       cor.test(mean_bc_fresh, depth_mid_cm,
+#                method = "spearman", exact = FALSE)$p.value
+#     ),
+#     .groups = "drop"
+#   )
+# 
+# cat("\n── Centroid correlations within site (MAG, Transient only) ──\n")
+# print(as.data.frame(corrected_site_cor_mag))
+# 
+# write_csv(dist_corrected_mag,
+#           file.path(TAB_DIR, "MAG_DistToCentroids.csv"))
+# write_csv(corrected_site_cor_mag,
+#           file.path(TAB_DIR, "MAG_CentroidCorrelation_withinSite.csv"))
+# 
+# # J1 fallback: no Marine reference at J1 → FW-distance correlation only
+# j1_df_mag <- dist_corrected_mag %>% filter(site == "J1")
+# ct_j1_mag <- suppressWarnings(
+#   cor.test(j1_df_mag$mean_bc_fresh, j1_df_mag$depth_mid_cm,
+#            method = "spearman", exact = FALSE)
+# )
+# cat(sprintf("J1 (no Marine ref): FW distance vs depth  rho=%.3f, p=%.4f  (n=%d)\n",
+#             ct_j1_mag$estimate, ct_j1_mag$p.value, nrow(j1_df_mag)))
+# 
+# # ── All samples per site (Marine + Transient + Freshwater) ───────────────────
+# 
+# build_succession_mag <- function(site_id) {
+#   mar_ref <- meta$sample_dup[
+#     meta$site == site_id & meta$environment == "Marine"
+#   ]
+#   fw_ref  <- meta$sample_dup[
+#     meta$site == site_id & meta$environment == "Freshwater"
+#   ]
+#   
+#   df <- meta %>%
+#     filter(site == site_id) %>%
+#     arrange(depth_cm)
+#   
+#   df$dist_marine <- if (length(mar_ref) > 0)
+#     rowMeans(bc_full_mag[df$sample_dup, mar_ref, drop = FALSE]) else NA_real_
+#   
+#   df$dist_freshwater <- if (length(fw_ref) > 0)
+#     rowMeans(bc_full_mag[df$sample_dup, fw_ref, drop = FALSE]) else NA_real_
+#   
+#   df$marine_frac <- if (length(mar_ref) > 0 && length(fw_ref) > 0)
+#     round((1 - df$dist_marine) /
+#             ((1 - df$dist_marine) + (1 - df$dist_freshwater)), 3) else NA_real_
+#   
+#   df
+# }
+# 
+# succession_all_mag <- bind_rows(
+#   build_succession_mag("J1"),
+#   build_succession_mag("J3"),
+#   build_succession_mag("J4")
+# ) %>%
+#   mutate(
+#     environment = factor(environment, levels = env_order),
+#     site        = factor(site, levels = c("J3", "J4", "J1"))
+#   )
+# 
+# write_csv(succession_all_mag,
+#           file.path(TAB_DIR, "MAG_Succession_allSamples.csv"))
+# 
+# # Helper to format labels for J3/J4
+# fmt_ann <- function(row) {
+#   sprintf(
+#     "marine frac: \u03c1=%.2f, p=%s\nFW dist: \u03c1=%.2f, p=%s",
+#     row$rho_mar_frac,
+#     ifelse(row$p_mar_frac < 0.001, "<0.001", sprintf("%.3f", row$p_mar_frac)),
+#     row$rho_fresh,
+#     ifelse(row$p_fresh    < 0.001, "<0.001", sprintf("%.3f", row$p_fresh))
+#   )
+# }
+# 
+# ann_df_mag <- corrected_site_cor_mag %>%
+#   filter(site %in% c("J3", "J4")) %>%
+#   rowwise() %>%
+#   mutate(label = fmt_ann(pick(everything()))) %>%
+#   ungroup() %>%
+#   mutate(site = factor(site, levels = c("J3", "J4", "J1")))
+# 
+# ann_df_mag_J3 <- ann_df_mag %>% filter(site == "J3")
+# ann_df_mag_J4 <- ann_df_mag %>% filter(site == "J4")
+# 
+# # ── J3: marine similarity fraction vs depth ──────────────────────────────────
+# p_J3_frac_mag <- succession_all_mag %>%
+#   filter(site == "J3", !is.na(marine_frac)) %>%
+#   ggplot(aes(x = depth_cm, y = marine_frac, fill = environment)) +
+#   geom_hline(yintercept = 0.5, linetype = "dotted",
+#              colour = "grey55", linewidth = 0.4) +
+#   geom_smooth(aes(group = 1),
+#               method = "lm", se = TRUE,
+#               colour = "grey25", fill = "grey75",
+#               linewidth = 0.6, alpha = 0.15, linetype = "dashed") +
+#   geom_point(size = 3, alpha = 0.9, pch = 21,
+#              colour = "grey25", stroke = 0.3) +
+#   geom_text(
+#     data = ann_df_mag_J3,
+#     aes(label = label),
+#     x = -Inf, y = -Inf, hjust = -0.05, vjust = -0.2,
+#     inherit.aes = FALSE,
+#     size = 2.6, colour = "grey25", fontface = "italic"
+#   ) +
+#   scale_fill_manual(values = cols_env, name = "Environment") +
+#   labs(
+#     x = "Sediment depth (cm)",
+#     y = "Marine similarity fraction (MAG Bray–Curtis)",
+#     subtitle = sprintf("J3 (n=%d)", sum(succession_all_mag$site == "J3" &
+#                                           !is.na(succession_all_mag$marine_frac)))
+#   ) +
+#   theme_fig1 +
+#   theme(
+#     legend.position = "none",
+#     axis.text.x = element_text(angle = 45, hjust = 1),
+#     strip.text = element_text(size = 10.5)
+#   )
+# 
+# ggsave(file.path(FIG_DIR, "MAG_Fig1D_succession_J3.svg"),
+#        p_J3_frac_mag, width = 2.5, height = 2.5)
+# ggsave(file.path(FIG_DIR, "MAG_Fig1D_succession_J3.png"),
+#        p_J3_frac_mag, width = 2.5, height = 2.5, dpi = 300)
+# 
+# # ── J4: marine similarity fraction vs depth ──────────────────────────────────
+# p_J4_frac_mag <- succession_all_mag %>%
+#   filter(site == "J4", !is.na(marine_frac)) %>%
+#   ggplot(aes(x = depth_cm, y = marine_frac, fill = environment)) +
+#   geom_hline(yintercept = 0.5, linetype = "dotted",
+#              colour = "grey55", linewidth = 0.4) +
+#   geom_smooth(aes(group = 1),
+#               method = "lm", se = TRUE,
+#               colour = "grey25", fill = "grey75",
+#               linewidth = 0.6, alpha = 0.15, linetype = "dashed") +
+#   geom_point(size = 3, alpha = 0.9, pch = 21,
+#              colour = "grey25", stroke = 0.3) +
+#   geom_text(
+#     data = ann_df_mag_J4,
+#     aes(label = label),
+#     x = -Inf, y = -Inf, hjust = -0.05, vjust = -0.2,
+#     inherit.aes = FALSE,
+#     size = 2.6, colour = "grey25", fontface = "italic"
+#   ) +
+#   scale_fill_manual(values = cols_env, name = "Environment") +
+#   labs(
+#     x = "Sediment depth (cm)",
+#     y = "Marine similarity fraction (MAG Bray–Curtis)",
+#     subtitle = sprintf("J4 (n=%d)", sum(succession_all_mag$site == "J4" &
+#                                           !is.na(succession_all_mag$marine_frac)))
+#   ) +
+#   theme_fig1 +
+#   theme(
+#     legend.position = "none",
+#     axis.text.x = element_text(angle = 45, hjust = 1),
+#     strip.text = element_text(size = 10.5)
+#   )
+# 
+# ggsave(file.path(FIG_DIR, "MAG_Fig1D_succession_J4.svg"),
+#        p_J4_frac_mag, width = 2.5, height = 2.5)
+# ggsave(file.path(FIG_DIR, "MAG_Fig1D_succession_J4.png"),
+#        p_J4_frac_mag, width = 2.5, height = 2.5, dpi = 300)
+# 
+# 
+# j1_df_mag <- dist_corrected_mag %>% filter(site == "J1")
+# ct_j1_mag <- suppressWarnings(
+#   cor.test(j1_df_mag$mean_bc_fresh, j1_df_mag$depth_mid_cm,
+#            method = "spearman", exact = FALSE)
+# )
+# 
+# # ── J1: freshwater similarity / distance only (no Marine reference) ──────────
+# p_j1_mag  <- succession_all_mag %>%
+#   filter(site == "J1") %>%
+#   ggplot(aes(x = depth_cm, y = dist_freshwater, fill = environment)) +
+#   geom_smooth(method = "lm", se = TRUE,
+#               colour = "grey25", fill = "grey75",
+#               linewidth = 0.6, alpha = 0.15, linetype = "dashed") +
+#   geom_point(size = 3, alpha = 0.9, pch = 21,
+#              colour = "grey25", stroke = 0.3) +
+#   annotate(
+#     "text",
+#     x = -Inf, y = Inf, hjust = -0.05, vjust = 1.2,
+#     label = sprintf(
+#       "FW dist vs depth\n\u03c1=%.2f, p=%s  (n=%d)\n(no Marine ref at J1)",
+#       ct_j1_mag$estimate,
+#       ifelse(ct_j1_mag$p.value < 0.001, "<0.001",
+#              sprintf("%.3f", ct_j1_mag$p.value)),
+#       nrow(j1_df_mag)
+#     ),
+#     size = 2.6, colour = "grey25", fontface = "italic",
+#     lineheight = 1.0
+#   ) +
+#   scale_fill_manual(values = cols_env, name = "Environment") +
+#   labs(
+#     x = "Sediment depth (cm)",
+#     y = "Bray–Curtis distance to Freshwater centroid",
+#     subtitle = sprintf("J1 (n=%d, no Marine reference)", nrow(j1_df_mag))
+#   ) +
+#   theme_fig1 +
+#   theme(
+#     legend.position = "none",
+#     axis.text.x = element_text(angle = 45, hjust = 1),
+#     strip.text = element_text(size = 10.5)
+#   )
+# 
+# ggsave(file.path(FIG_DIR, "MAG_Fig1D_succession_J1.svg"),
+#        p_j1_mag, width = 2.5, height = 2.5)
+# ggsave(file.path(FIG_DIR, "MAG_Fig1D_succession_J1.png"),
+#        p_j1_mag, width = 2.5, height = 2.5, dpi = 300)
+# 
+# # ── Save Section 6 snapshot for downstream / manuscript ──────────────────────
+# saveRDS(
+#   list(
+#     perm_trans_mag        = perm_trans_mag,
+#     within_site_pairs_mag = within_site_pairs_mag,
+#     site_cors_mag         = site_cors_mag,
+#     pooled_mantel         = list(r = obs_r_mag, p = p_val_mag,
+#                                  n_pairs = nrow(within_site_pairs_mag),
+#                                  n_perm  = n_perm_mag),
+#     dist_corrected_mag    = dist_corrected_mag,
+#     corrected_site_cor_mag = corrected_site_cor_mag,
+#     j1_fw_only            = list(rho = unname(ct_j1_mag$estimate),
+#                                  p   = ct_j1_mag$p.value,
+#                                  n   = nrow(j1_df_mag)),
+#     succession_all_mag    = succession_all_mag
+#   ),
+#   file.path(TAB_DIR, "MAG_backmap_section6_snapshot.rds")
+# )
+# 
+# cat("\nSection 6 complete. Snapshot written.\n")
+# cat("→ Replace stale manuscript paragraphs with the numbers above.\n")
+# 
+# 
+# # cleaned plots 
+# # ---------------- MAG: Level 4 — within-site stratified Mantel (match sediment style) ----
+# 
+# # Bray–Curtis on MAG matrix (already computed above)
+# bc_full_mag <- as.matrix(vegdist(mag_mat_rpm, method = "bray"))
+# 
+# sites_vec_mag <- unique(trans_meta_mag$site)
+# 
+# within_site_pairs_mag <- do.call(rbind, lapply(sites_vec_mag, function(s) {
+#   samp_s <- trans_meta_mag$sample_dup[trans_meta_mag$site == s]
+#   cat(sprintf("MAG site %s: %d samples\n", s, length(samp_s)))
+#   if (length(samp_s) < 2) return(NULL)
+#   
+#   idx <- combn(seq_along(samp_s), 2)
+#   s1  <- samp_s[idx[1, ]]
+#   s2  <- samp_s[idx[2, ]]
+#   
+#   bc_vec <- mapply(function(a, b) bc_full_mag[a, b], s1, s2)
+#   depth_vec <- abs(
+#     trans_meta_mag$depth_cm[match(s1, trans_meta_mag$sample_dup)] -
+#       trans_meta_mag$depth_cm[match(s2, trans_meta_mag$sample_dup)]
+#   )
+#   
+#   data.frame(
+#     site       = s,
+#     s1         = s1,
+#     s2         = s2,
+#     bc_dist    = bc_vec,
+#     depth_dist = depth_vec,
+#     stringsAsFactors = FALSE
+#   )
+# }))
+# 
+# cat("\n=== MAG within-site pairs built ===\n")
+# cat(sprintf("Total pairs: %d\n", nrow(within_site_pairs_mag)))
+# print(within_site_pairs_mag %>% count(site))
+# cat(sprintf("NAs in bc_dist:    %d\n", sum(is.na(within_site_pairs_mag$bc_dist))))
+# cat(sprintf("NAs in depth_dist: %d\n", sum(is.na(within_site_pairs_mag$depth_dist))))
+# cat(sprintf("Zero depth pairs:  %d\n",
+#             sum(within_site_pairs_mag$depth_dist == 0)))
+# 
+# set.seed(42)
+# n_perm_mag <- 9999
+# 
+# obs_r_mag <- cor(within_site_pairs_mag$depth_dist,
+#                  within_site_pairs_mag$bc_dist,
+#                  method = "spearman")
+# 
+# perm_r_mag <- replicate(n_perm_mag, {
+#   perm_depth <- ave(within_site_pairs_mag$depth_dist,
+#                     within_site_pairs_mag$site,
+#                     FUN = function(x) sample(x))
+#   cor(perm_depth, within_site_pairs_mag$bc_dist, method = "spearman")
+# })
+# 
+# p_val_mag <- mean(abs(perm_r_mag) >= abs(obs_r_mag))
+# 
+# cat("\n=== MAG within-site stratified Mantel ===\n")
+# cat(sprintf("Observed Spearman r: %.4f\n", obs_r_mag))
+# cat(sprintf("Permutation p-value: %.4f  (n_perm = %d)\n",
+#             p_val_mag, n_perm_mag))
+# 
+# write_csv(
+#   tibble(
+#     test         = "within_site_stratified_mantel_MAG",
+#     r            = obs_r_mag,
+#     p            = p_val_mag,
+#     permutations = n_perm_mag,
+#     n_pairs      = nrow(within_site_pairs_mag),
+#     note         = "depth permuted within site blocks only"
+#   ),
+#   file.path(TAB_DIR, "MAG_Mantel_withinSite_stratified.csv")
+# )
+# 
+# site_cors_mag <- within_site_pairs_mag %>%
+#   group_by(site) %>%
+#   summarise(
+#     n_pairs    = n(),
+#     r_spearman = cor(depth_dist, bc_dist, method = "spearman"),
+#     p_value    = tryCatch(
+#       cor.test(depth_dist, bc_dist, method = "spearman", exact = FALSE)$p.value,
+#       error = function(e) NA_real_
+#     ),
+#     .groups = "drop"
+#   )
+# write_csv(site_cors_mag,
+#           file.path(TAB_DIR, "MAG_Mantel_withinSite_perSite.csv"))
+# 
+# cat("\n=== MAG per-site Spearman r (depth vs BC distance) ===\n")
+# print(as.data.frame(site_cors_mag), digits = 3)
+# 
+# # --- Plot: enforce same look and axis ranges as sediment 'p_within_mantel' ----
+# x_max_mag <- max(within_site_pairs_mag$depth_dist, na.rm = TRUE)
+# y_max_mag <- max(within_site_pairs_mag$bc_dist,    na.rm = TRUE)
+# 
+# site_mantel_anno_mag <- within_site_pairs_mag %>%
+#   group_by(site) %>%
+#   summarise(
+#     r_site = cor(bc_dist, depth_dist, method = "spearman"),
+#     p_site = tryCatch(
+#       cor.test(bc_dist, depth_dist, method = "spearman", exact = FALSE)$p.value,
+#       error = function(e) NA_real_
+#     ),
+#     n      = n(),
+#     .groups = "drop"
+#   ) %>%
+#   mutate(
+#     label = sprintf(
+#       "%s: r=%.2f, p=%s (n=%d)",
+#       site, r_site,
+#       ifelse(p_site < 0.001, "<0.001", sprintf("%.3f", p_site)),
+#       n
+#     ),
+#     y_pos = c(0.16, 0.22, 0.28)[match(site, c("J1", "J3", "J4"))]
+#   )
+# 
+# p_within_mantel_mag <- ggplot(
+#   within_site_pairs_mag,
+#   aes(x = depth_dist, y = bc_dist, colour = site, shape = site)
+# ) +
+#   geom_smooth(
+#     aes(group = site, fill = site),
+#     method      = "lm",
+#     se          = TRUE,
+#     linewidth   = 0.8,
+#     alpha       = 0.12,
+#     show.legend = FALSE
+#   ) +
+#   geom_point(aes(fill = site),
+#              colour = "black",
+#              alpha  = 0.55,
+#              size   = 2) +
+#   geom_text(
+#     data  = site_mantel_anno_mag,
+#     aes(x = x_max_mag * 0.98,
+#         y = y_pos,
+#         label = label,
+#         colour = site),
+#     hjust       = 1,
+#     size        = 3,
+#     fontface    = "italic",
+#     show.legend = FALSE
+#   ) +
+#   annotate(
+#     "label",
+#     x          = 1,
+#     y          = y_max_mag * 0.97,
+#     hjust      = 0,
+#     vjust      = 1,
+#     size       = 3.2,
+#     colour     = "grey10",
+#     fill       = alpha("white", 0.8),
+#     label.size = 0.25,
+#     label      = sprintf(
+#       "Pooled within-site Mantel\nr = %.3f,  p = %.4f  (n=%d pairs, %d perms)",
+#       obs_r_mag, p_val_mag, nrow(within_site_pairs_mag), n_perm_mag
+#     )
+#   ) +
+#   scale_colour_manual(values = cols_site, name = "Site") +
+#   scale_fill_manual(values = cols_site, guide = "none") +
+#   scale_shape_manual(values = c(J1 = 21, J3 = 22, J4 = 24), name = "Site") +
+#   labs(
+#     title    = "Within-site depth–community distance (MAG profiles)",
+#     subtitle = "Transient environment only — site confound removed by stratification",
+#     x        = "Depth distance within site (cm)",
+#     y        = "Bray–Curtis dissimilarity",
+#     caption  = paste0(
+#       "Each point = one pair of Transient samples from the same site (MAG community).  ",
+#       "Spearman r and p per site from cor.test(); pooled r and p from stratified ",
+#       "permutation test (depth shuffled within site blocks only, 9,999 permutations).  ",
+#       "Lines = per-site OLS fits with 95% CI.  ",
+#       "Screening only — no aDNA damage authentication."
+#     )
+#   ) +
+#   theme_fig1 +
+#   theme(
+#     plot.caption   = element_text(size = 7, colour = "grey50", lineheight = 1.3),
+#     legend.position = "none"
+#   )
+# 
+# save_panel(p_within_mantel_mag, "MAG_FigS_within_site_mantel", w = 3, h = 3)
 
 # ---------------- MAG: Level 5 — distance to Marine/FW centroids (succession) ----
 # meta columns: sample, Site_clean, EnvironmentCombined, depth_mid_cm, sample_dup
 
-# Within-site Marine and Freshwater reference sets
-marine_by_site_mag <- meta %>%
-  filter(EnvironmentCombined == "Marine") %>%
-  group_by(Site_clean) %>%
-  summarise(refs = list(sample_dup), .groups = "drop")
-
-fresh_by_site_mag <- meta %>%
-  filter(EnvironmentCombined == "Freshwater") %>%
-  group_by(Site_clean) %>%
-  summarise(refs = list(sample_dup), .groups = "drop")
-
-get_refs_mag <- function(lookup, site_val) {
-  idx <- which(as.character(lookup$Site_clean) == as.character(site_val))
-  if (length(idx) == 0) character(0) else lookup$refs[[idx]]
-}
-
-# Transient meta for MAGs — must use EnvironmentCombined + Site_clean + depth_mid_cm
-trans_meta_mag <- meta %>% filter(EnvironmentCombined == "Transient")
-
-# Transient-only depth correlations (within-site)
-dist_corrected_mag <- lapply(seq_len(nrow(trans_meta_mag)), function(i) {
-  s      <- trans_meta_mag$sample_dup[i]
-  site_i <- as.character(trans_meta_mag$Site_clean[i])
-  
-  d_mar <- {
-    r <- get_refs_mag(marine_by_site_mag, site_i)
-    if (length(r) > 0) mean(bc_full_mag[s, r, drop = FALSE]) else NA_real_
-  }
-  d_fw <- {
-    r <- get_refs_mag(fresh_by_site_mag, site_i)
-    if (length(r) > 0) mean(bc_full_mag[s, r, drop = FALSE]) else NA_real_
-  }
-  
-  mar_frac <- if (!is.na(d_mar) && !is.na(d_fw)) {
-    (1 - d_mar) / ((1 - d_mar) + (1 - d_fw))
-  } else NA_real_
-  
-  data.frame(
-    sample          = s,
-    Site_clean      = site_i,
-    depth_mid_cm    = trans_meta_mag$depth_mid_cm[i],
-    mean_bc_marine  = round(d_mar, 3),
-    mean_bc_fresh   = round(d_fw,  3),
-    marine_fraction = round(mar_frac, 3),
-    has_marine_ref  = !is.na(d_mar)
-  )
-}) %>% bind_rows()
-
-corrected_site_cor_mag <- dist_corrected_mag %>%
-  filter(has_marine_ref) %>%
-  group_by(Site_clean) %>%
-  summarise(
-    n            = n(),
-    rho_mar_frac = suppressWarnings(
-      cor(marine_fraction, depth_mid_cm, method = "spearman",
-          use = "complete.obs")
-    ),
-    p_mar_frac   = suppressWarnings(
-      cor.test(marine_fraction, depth_mid_cm,
-               method = "spearman", exact = FALSE)$p.value
-    ),
-    rho_fresh    = suppressWarnings(
-      cor(mean_bc_fresh, depth_mid_cm, method = "spearman",
-          use = "complete.obs")
-    ),
-    p_fresh      = suppressWarnings(
-      cor.test(mean_bc_fresh, depth_mid_cm,
-               method = "spearman", exact = FALSE)$p.value
-    ),
-    .groups = "drop"
-  )
-
-write_csv(dist_corrected_mag,
-          file.path(TAB_DIR, "MAG_DistToCentroids.csv"))
-write_csv(corrected_site_cor_mag,
-          file.path(TAB_DIR, "MAG_CentroidCorrelation_withinSite.csv"))
-
-# J1 FW-only correlation
-j1_df_mag <- dist_corrected_mag %>% filter(Site_clean == "J1")
-ct_j1_mag <- suppressWarnings(
-  cor.test(j1_df_mag$mean_bc_fresh, j1_df_mag$depth_mid_cm,
-           method = "spearman", exact = FALSE)
-)
-
-# --- Build full succession object for MAGs, matching sediment version -------
-build_succession_mag <- function(site_id) {
-  mar_ref <- meta$sample_dup[
-    meta$Site_clean == site_id & meta$EnvironmentCombined == "Marine"
-  ]
-  fw_ref  <- meta$sample_dup[
-    meta$Site_clean == site_id & meta$EnvironmentCombined == "Freshwater"
-  ]
-  
-  df <- meta %>%
-    filter(Site_clean == site_id) %>%
-    arrange(depth_mid_cm)
-  
-  df$dist_marine <- if (length(mar_ref) > 0)
-    rowMeans(bc_full_mag[df$sample_dup, mar_ref, drop = FALSE]) else NA_real_
-  
-  df$dist_freshwater <- if (length(fw_ref) > 0)
-    rowMeans(bc_full_mag[df$sample_dup, fw_ref, drop = FALSE]) else NA_real_
-  
-  df$marine_frac <- if (length(mar_ref) > 0 && length(fw_ref) > 0)
-    round((1 - df$dist_marine) /
-            ((1 - df$dist_marine) + (1 - df$dist_freshwater)), 3) else NA_real_
-  
-  df
-}
-
-succession_all_mag <- bind_rows(
-  build_succession_mag("J3"),
-  build_succession_mag("J4"),
-  build_succession_mag("J1")
-) %>%
-  mutate(
-    EnvironmentCombined = factor(EnvironmentCombined, levels = env_order),
-    Site_clean          = factor(Site_clean, levels = c("J3", "J4", "J1"))
-  )
-
-write_csv(succession_all_mag,
-          file.path(TAB_DIR, "MAG_Succession_allSamples.csv"))
-
-# ---------------- MAG: Level 5 — distance to Marine/FW centroids (succession) ----
-# meta columns: sample, Site_clean, EnvironmentCombined, depth_mid_cm, sample_dup
-
-# ... keep your existing code above here unchanged (marine_by_site_mag, fresh_by_site_mag,
-# get_refs_mag, trans_meta_mag, dist_corrected_mag, corrected_site_cor_mag, j1_df_mag,
-# ct_j1_mag, build_succession_mag, succession_all_mag, etc.) ...
-
-# ---- Shared settings: y-limits and dashed horizontal line -------------------
-y_lim_ko <- c(0.3, 1.0)
-
-# Helper to format labels
-fmt_ann_ko <- function(row) {
-  sprintf(
-    "marine frac: \u03c1=%.2f, p=%s\nFW dist: \u03c1=%.2f, p=%s",
-    row$rho_mar_frac,
-    ifelse(row$p_mar_frac < 0.001, "<0.001", sprintf("%.3f", row$p_mar_frac)),
-    row$rho_fresh,
-    ifelse(row$p_fresh    < 0.001, "<0.001", sprintf("%.3f", row$p_fresh))
-  )
-}
-
-ann_df_ko <- corrected_site_cor_ko %>%
-  filter(site %in% c("J3", "J4")) %>%
-  rowwise() %>%
-  mutate(label = fmt_ann_ko(pick(everything()))) %>%
-  ungroup() %>%
-  mutate(site = factor(site, levels = c("J3", "J4", "J1")))
-
-ann_df_ko_J3 <- ann_df_ko %>% filter(site == "J3")
-ann_df_ko_J4 <- ann_df_ko %>% filter(site == "J4")
-
-# ── J3 KO: marine similarity fraction vs depth ───────────────────────────────
-p_J3_frac_ko <- succession_all_ko %>%
-  filter(site == "J3", !is.na(marine_frac)) %>%
-  ggplot(aes(x = depth_cm, y = marine_frac, fill = environment)) +
-  geom_hline(yintercept = 0.5, linetype = "dotted",
-             colour = "grey55", linewidth = 0.5) +
-  geom_smooth(
-    aes(group = 1),
-    method    = "lm", se = TRUE,
-    colour    = "grey20", fill = "grey70",
-    linewidth = 0.7, alpha = 0.15, linetype = "dashed"
-  ) +
-  geom_point(size = 3, alpha = 0.9, pch = 24,        # triangles
-             colour = "grey25", stroke = 0.3) +
-  geom_text(
-    data        = ann_df_ko_J3,
-    aes(label   = label),
-    x           = min(succession_all_ko$depth_cm[succession_all_ko$site == "J3"]),
-    y           = y_lim_ko[1],
-    hjust       = 0, vjust = 0,
-    inherit.aes = FALSE,
-    size        = 2.6, colour = "grey25", fontface = "italic"
-  ) +
-  scale_fill_manual(values = cols_env, name = "Environment") +
-  scale_y_continuous(
-    limits = y_lim_ko,
-    breaks = seq(0.3, 1.0, by = 0.1)
-  ) +
-  labs(
-    x = "Sediment depth (cm)",
-    y = "Marine similarity fraction (KO Hellinger)",
-    subtitle = sprintf(
-      "J3 (n=%d)",
-      sum(succession_all_ko$site == "J3" & !is.na(succession_all_ko$marine_frac))
-    )
-  ) +
-  theme_fig1 +
-  theme(
-    legend.position = "none",
-    axis.text.x     = element_text(angle = 45, hjust = 1)
-  )
-
-ggsave(file.path(FIG_DIR, "KO_succession_J3_2.svg"),
-       p_J3_frac_ko, width = 2.5, height = 2.5)
-ggsave(file.path(FIG_DIR, "KO_succession_J3_2.png"),
-       p_J3_frac_ko, width = 2.5, height = 2.5, dpi = 300)
-
-# ── J4 KO: marine similarity fraction vs depth ───────────────────────────────
-p_J4_frac_ko <- succession_all_ko %>%
-  filter(site == "J4", !is.na(marine_frac)) %>%
-  ggplot(aes(x = depth_cm, y = marine_frac, fill = environment)) +
-  geom_hline(yintercept = 0.5, linetype = "dotted",
-             colour = "grey55", linewidth = 0.5) +
-  geom_smooth(
-    aes(group = 1),
-    method    = "lm", se = TRUE,
-    colour    = "grey20", fill = "grey70",
-    linewidth = 0.7, alpha = 0.15, linetype = "dashed"
-  ) +
-  geom_point(size = 3, alpha = 0.9, pch = 22,        # squares
-             colour = "grey25", stroke = 0.3) +
-  geom_text(
-    data        = ann_df_ko_J4,
-    aes(label   = label),
-    x           = min(succession_all_ko$depth_cm[succession_all_ko$site == "J4"]),
-    y           = y_lim_ko[1],
-    hjust       = 0, vjust = 0,
-    inherit.aes = FALSE,
-    size        = 2.6, colour = "grey25", fontface = "italic"
-  ) +
-  scale_fill_manual(values = cols_env, name = "Environment") +
-  scale_y_continuous(
-    limits = y_lim_ko,
-    breaks = seq(0.3, 1.0, by = 0.1)
-  ) +
-  labs(
-    x = "Sediment depth (cm)",
-    y = "Marine similarity fraction (KO Hellinger)",
-    subtitle = sprintf(
-      "J4 (n=%d)",
-      sum(succession_all_ko$site == "J4" & !is.na(succession_all_ko$marine_frac))
-    )
-  ) +
-  theme_fig1 +
-  theme(
-    legend.position = "none",
-    axis.text.x     = element_text(angle = 45, hjust = 1)
-  )
-
-ggsave(file.path(FIG_DIR, "KO_succession_J4_2.svg"),
-       p_J4_frac_ko, width = 2.5, height = 2.5)
-ggsave(file.path(FIG_DIR, "KO_succession_J4_2.png"),
-       p_J4_frac_ko, width = 2.5, height = 2.5, dpi = 300)
-
-# ── J1 KO: FW similarity fraction vs depth (no Marine ref) ───────────────────
-j1_ko <- succession_all_ko %>%
-  filter(site == "J1") %>%
-  mutate(fw_similarity = 1 - dist_freshwater)
-
-# ct_j1_ko should be computed earlier from dist_corrected_ko; re-use it here.
-
-p_J1_fw_ko <- j1_ko %>%
-  ggplot(aes(x = depth_cm, y = fw_similarity, fill = environment)) +
-  geom_hline(yintercept = 0.5, linetype = "dotted",
-             colour = "grey55", linewidth = 0.5) +
-  geom_smooth(
-    method    = "lm", se = TRUE,
-    colour    = "grey20", fill = "grey70",
-    linewidth = 0.7, alpha = 0.15, linetype = "dashed"
-  ) +
-  geom_point(size = 3, alpha = 0.9, pch = 21,        # circles
-             colour = "grey25", stroke = 0.3) +
-  annotate(
-    "text",
-    x       = min(j1_ko$depth_cm),
-    y       = y_lim_ko[2] * 0.97,
-    hjust   = 0, vjust = 1,
-    size    = 2.8,
-    colour  = "grey20",
-    fontface = "italic",
-    label   = sprintf(
-      "FW dist: \u03c1=%.2f, p=%s\n(no Marine ref at J1)",
-      ct_j1_ko$estimate,
-      ifelse(ct_j1_ko$p.value < 0.001,
-             "<0.001", sprintf("%.3f", ct_j1_ko$p.value))
-    )
-  ) +
-  scale_fill_manual(values = cols_env, name = "Environment") +
-  scale_y_continuous(
-    limits = y_lim_ko,
-    breaks = seq(0.3, 1.0, by = 0.1)
-  ) +
-  labs(
-    x = "Sediment depth (cm)",
-    y = "Freshwater similarity fraction (KO Hellinger)",
-    subtitle = sprintf(
-      "J1 (n=%d, freshwater-only endmember)", nrow(j1_ko)
-    )
-  ) +
-  theme_fig1 +
-  theme(
-    legend.position = "none",
-    axis.text.x     = element_text(angle = 45, hjust = 1)
-  )
-
-ggsave(file.path(FIG_DIR, "KO_succession_J1_2.svg"),
-       p_J1_fw_ko, width = 2.5, height = 2.5)
-ggsave(file.path(FIG_DIR, "KO_succession_J1_2.png"),
-       p_J1_fw_ko, width = 2.5, height = 2.5, dpi = 300)
+# # Within-site Marine and Freshwater reference sets
+# marine_by_site_mag <- meta %>%
+#   filter(EnvironmentCombined == "Marine") %>%
+#   group_by(Site_clean) %>%
+#   summarise(refs = list(sample_dup), .groups = "drop")
+# 
+# fresh_by_site_mag <- meta %>%
+#   filter(EnvironmentCombined == "Freshwater") %>%
+#   group_by(Site_clean) %>%
+#   summarise(refs = list(sample_dup), .groups = "drop")
+# 
+# get_refs_mag <- function(lookup, site_val) {
+#   idx <- which(as.character(lookup$Site_clean) == as.character(site_val))
+#   if (length(idx) == 0) character(0) else lookup$refs[[idx]]
+# }
+# 
+# # Transient meta for MAGs — must use EnvironmentCombined + Site_clean + depth_mid_cm
+# trans_meta_mag <- meta %>% filter(EnvironmentCombined == "Transient")
+# 
+# # Transient-only depth correlations (within-site)
+# dist_corrected_mag <- lapply(seq_len(nrow(trans_meta_mag)), function(i) {
+#   s      <- trans_meta_mag$sample_dup[i]
+#   site_i <- as.character(trans_meta_mag$Site_clean[i])
+#   
+#   d_mar <- {
+#     r <- get_refs_mag(marine_by_site_mag, site_i)
+#     if (length(r) > 0) mean(bc_full_mag[s, r, drop = FALSE]) else NA_real_
+#   }
+#   d_fw <- {
+#     r <- get_refs_mag(fresh_by_site_mag, site_i)
+#     if (length(r) > 0) mean(bc_full_mag[s, r, drop = FALSE]) else NA_real_
+#   }
+#   
+#   mar_frac <- if (!is.na(d_mar) && !is.na(d_fw)) {
+#     (1 - d_mar) / ((1 - d_mar) + (1 - d_fw))
+#   } else NA_real_
+#   
+#   data.frame(
+#     sample          = s,
+#     Site_clean      = site_i,
+#     depth_mid_cm    = trans_meta_mag$depth_mid_cm[i],
+#     mean_bc_marine  = round(d_mar, 3),
+#     mean_bc_fresh   = round(d_fw,  3),
+#     marine_fraction = round(mar_frac, 3),
+#     has_marine_ref  = !is.na(d_mar)
+#   )
+# }) %>% bind_rows()
+# 
+# corrected_site_cor_mag <- dist_corrected_mag %>%
+#   filter(has_marine_ref) %>%
+#   group_by(Site_clean) %>%
+#   summarise(
+#     n            = n(),
+#     rho_mar_frac = suppressWarnings(
+#       cor(marine_fraction, depth_mid_cm, method = "spearman",
+#           use = "complete.obs")
+#     ),
+#     p_mar_frac   = suppressWarnings(
+#       cor.test(marine_fraction, depth_mid_cm,
+#                method = "spearman", exact = FALSE)$p.value
+#     ),
+#     rho_fresh    = suppressWarnings(
+#       cor(mean_bc_fresh, depth_mid_cm, method = "spearman",
+#           use = "complete.obs")
+#     ),
+#     p_fresh      = suppressWarnings(
+#       cor.test(mean_bc_fresh, depth_mid_cm,
+#                method = "spearman", exact = FALSE)$p.value
+#     ),
+#     .groups = "drop"
+#   )
+# 
+# write_csv(dist_corrected_mag,
+#           file.path(TAB_DIR, "MAG_DistToCentroids.csv"))
+# write_csv(corrected_site_cor_mag,
+#           file.path(TAB_DIR, "MAG_CentroidCorrelation_withinSite.csv"))
+# 
+# # J1 FW-only correlation
+# j1_df_mag <- dist_corrected_mag %>% filter(Site_clean == "J1")
+# ct_j1_mag <- suppressWarnings(
+#   cor.test(j1_df_mag$mean_bc_fresh, j1_df_mag$depth_mid_cm,
+#            method = "spearman", exact = FALSE)
+# )
+# 
+# # --- Build full succession object for MAGs, matching sediment version -------
+# build_succession_mag <- function(site_id) {
+#   mar_ref <- meta$sample_dup[
+#     meta$Site_clean == site_id & meta$EnvironmentCombined == "Marine"
+#   ]
+#   fw_ref  <- meta$sample_dup[
+#     meta$Site_clean == site_id & meta$EnvironmentCombined == "Freshwater"
+#   ]
+#   
+#   df <- meta %>%
+#     filter(Site_clean == site_id) %>%
+#     arrange(depth_mid_cm)
+#   
+#   df$dist_marine <- if (length(mar_ref) > 0)
+#     rowMeans(bc_full_mag[df$sample_dup, mar_ref, drop = FALSE]) else NA_real_
+#   
+#   df$dist_freshwater <- if (length(fw_ref) > 0)
+#     rowMeans(bc_full_mag[df$sample_dup, fw_ref, drop = FALSE]) else NA_real_
+#   
+#   df$marine_frac <- if (length(mar_ref) > 0 && length(fw_ref) > 0)
+#     round((1 - df$dist_marine) /
+#             ((1 - df$dist_marine) + (1 - df$dist_freshwater)), 3) else NA_real_
+#   
+#   df
+# }
+# 
+# succession_all_mag <- bind_rows(
+#   build_succession_mag("J3"),
+#   build_succession_mag("J4"),
+#   build_succession_mag("J1")
+# ) %>%
+#   mutate(
+#     EnvironmentCombined = factor(EnvironmentCombined, levels = env_order),
+#     Site_clean          = factor(Site_clean, levels = c("J3", "J4", "J1"))
+#   )
+# 
+# write_csv(succession_all_mag,
+#           file.path(TAB_DIR, "MAG_Succession_allSamples.csv"))
+# 
+# # ---------------- MAG: Level 5 — distance to Marine/FW centroids (succession) ----
+# # meta columns: sample, Site_clean, EnvironmentCombined, depth_mid_cm, sample_dup
+# 
+# # ... keep your existing code above here unchanged (marine_by_site_mag, fresh_by_site_mag,
+# # get_refs_mag, trans_meta_mag, dist_corrected_mag, corrected_site_cor_mag, j1_df_mag,
+# # ct_j1_mag, build_succession_mag, succession_all_mag, etc.) ...
+# 
+# # ---- Shared settings: y-limits and dashed horizontal line -------------------
+# y_lim_ko <- c(0.3, 1.0)
+# 
+# # Helper to format labels
+# fmt_ann_ko <- function(row) {
+#   sprintf(
+#     "marine frac: \u03c1=%.2f, p=%s\nFW dist: \u03c1=%.2f, p=%s",
+#     row$rho_mar_frac,
+#     ifelse(row$p_mar_frac < 0.001, "<0.001", sprintf("%.3f", row$p_mar_frac)),
+#     row$rho_fresh,
+#     ifelse(row$p_fresh    < 0.001, "<0.001", sprintf("%.3f", row$p_fresh))
+#   )
+# }
+# 
+# ann_df_ko <- corrected_site_cor_ko %>%
+#   filter(site %in% c("J3", "J4")) %>%
+#   rowwise() %>%
+#   mutate(label = fmt_ann_ko(pick(everything()))) %>%
+#   ungroup() %>%
+#   mutate(site = factor(site, levels = c("J3", "J4", "J1")))
+# 
+# ann_df_ko_J3 <- ann_df_ko %>% filter(site == "J3")
+# ann_df_ko_J4 <- ann_df_ko %>% filter(site == "J4")
+# 
+# # ── J3 KO: marine similarity fraction vs depth ───────────────────────────────
+# p_J3_frac_ko <- succession_all_ko %>%
+#   filter(site == "J3", !is.na(marine_frac)) %>%
+#   ggplot(aes(x = depth_cm, y = marine_frac, fill = environment)) +
+#   geom_hline(yintercept = 0.5, linetype = "dotted",
+#              colour = "grey55", linewidth = 0.5) +
+#   geom_smooth(
+#     aes(group = 1),
+#     method    = "lm", se = TRUE,
+#     colour    = "grey20", fill = "grey70",
+#     linewidth = 0.7, alpha = 0.15, linetype = "dashed"
+#   ) +
+#   geom_point(size = 3, alpha = 0.9, pch = 24,        # triangles
+#              colour = "grey25", stroke = 0.3) +
+#   geom_text(
+#     data        = ann_df_ko_J3,
+#     aes(label   = label),
+#     x           = min(succession_all_ko$depth_cm[succession_all_ko$site == "J3"]),
+#     y           = y_lim_ko[1],
+#     hjust       = 0, vjust = 0,
+#     inherit.aes = FALSE,
+#     size        = 2.6, colour = "grey25", fontface = "italic"
+#   ) +
+#   scale_fill_manual(values = cols_env, name = "Environment") +
+#   scale_y_continuous(
+#     limits = y_lim_ko,
+#     breaks = seq(0.3, 1.0, by = 0.1)
+#   ) +
+#   labs(
+#     x = "Sediment depth (cm)",
+#     y = "Marine similarity fraction (KO Hellinger)",
+#     subtitle = sprintf(
+#       "J3 (n=%d)",
+#       sum(succession_all_ko$site == "J3" & !is.na(succession_all_ko$marine_frac))
+#     )
+#   ) +
+#   theme_fig1 +
+#   theme(
+#     legend.position = "none",
+#     axis.text.x     = element_text(angle = 45, hjust = 1)
+#   )
+# 
+# ggsave(file.path(FIG_DIR, "KO_succession_J3_2.svg"),
+#        p_J3_frac_ko, width = 2.5, height = 2.5)
+# ggsave(file.path(FIG_DIR, "KO_succession_J3_2.png"),
+#        p_J3_frac_ko, width = 2.5, height = 2.5, dpi = 300)
+# 
+# # ── J4 KO: marine similarity fraction vs depth ───────────────────────────────
+# p_J4_frac_ko <- succession_all_ko %>%
+#   filter(site == "J4", !is.na(marine_frac)) %>%
+#   ggplot(aes(x = depth_cm, y = marine_frac, fill = environment)) +
+#   geom_hline(yintercept = 0.5, linetype = "dotted",
+#              colour = "grey55", linewidth = 0.5) +
+#   geom_smooth(
+#     aes(group = 1),
+#     method    = "lm", se = TRUE,
+#     colour    = "grey20", fill = "grey70",
+#     linewidth = 0.7, alpha = 0.15, linetype = "dashed"
+#   ) +
+#   geom_point(size = 3, alpha = 0.9, pch = 22,        # squares
+#              colour = "grey25", stroke = 0.3) +
+#   geom_text(
+#     data        = ann_df_ko_J4,
+#     aes(label   = label),
+#     x           = min(succession_all_ko$depth_cm[succession_all_ko$site == "J4"]),
+#     y           = y_lim_ko[1],
+#     hjust       = 0, vjust = 0,
+#     inherit.aes = FALSE,
+#     size        = 2.6, colour = "grey25", fontface = "italic"
+#   ) +
+#   scale_fill_manual(values = cols_env, name = "Environment") +
+#   scale_y_continuous(
+#     limits = y_lim_ko,
+#     breaks = seq(0.3, 1.0, by = 0.1)
+#   ) +
+#   labs(
+#     x = "Sediment depth (cm)",
+#     y = "Marine similarity fraction (KO Hellinger)",
+#     subtitle = sprintf(
+#       "J4 (n=%d)",
+#       sum(succession_all_ko$site == "J4" & !is.na(succession_all_ko$marine_frac))
+#     )
+#   ) +
+#   theme_fig1 +
+#   theme(
+#     legend.position = "none",
+#     axis.text.x     = element_text(angle = 45, hjust = 1)
+#   )
+# 
+# ggsave(file.path(FIG_DIR, "KO_succession_J4_2.svg"),
+#        p_J4_frac_ko, width = 2.5, height = 2.5)
+# ggsave(file.path(FIG_DIR, "KO_succession_J4_2.png"),
+#        p_J4_frac_ko, width = 2.5, height = 2.5, dpi = 300)
+# 
+# # ── J1 KO: FW similarity fraction vs depth (no Marine ref) ───────────────────
+# j1_ko <- succession_all_ko %>%
+#   filter(site == "J1") %>%
+#   mutate(fw_similarity = 1 - dist_freshwater)
+# 
+# # ct_j1_ko should be computed earlier from dist_corrected_ko; re-use it here.
+# 
+# p_J1_fw_ko <- j1_ko %>%
+#   ggplot(aes(x = depth_cm, y = fw_similarity, fill = environment)) +
+#   geom_hline(yintercept = 0.5, linetype = "dotted",
+#              colour = "grey55", linewidth = 0.5) +
+#   geom_smooth(
+#     method    = "lm", se = TRUE,
+#     colour    = "grey20", fill = "grey70",
+#     linewidth = 0.7, alpha = 0.15, linetype = "dashed"
+#   ) +
+#   geom_point(size = 3, alpha = 0.9, pch = 21,        # circles
+#              colour = "grey25", stroke = 0.3) +
+#   annotate(
+#     "text",
+#     x       = min(j1_ko$depth_cm),
+#     y       = y_lim_ko[2] * 0.97,
+#     hjust   = 0, vjust = 1,
+#     size    = 2.8,
+#     colour  = "grey20",
+#     fontface = "italic",
+#     label   = sprintf(
+#       "FW dist: \u03c1=%.2f, p=%s\n(no Marine ref at J1)",
+#       ct_j1_ko$estimate,
+#       ifelse(ct_j1_ko$p.value < 0.001,
+#              "<0.001", sprintf("%.3f", ct_j1_ko$p.value))
+#     )
+#   ) +
+#   scale_fill_manual(values = cols_env, name = "Environment") +
+#   scale_y_continuous(
+#     limits = y_lim_ko,
+#     breaks = seq(0.3, 1.0, by = 0.1)
+#   ) +
+#   labs(
+#     x = "Sediment depth (cm)",
+#     y = "Freshwater similarity fraction (KO Hellinger)",
+#     subtitle = sprintf(
+#       "J1 (n=%d, freshwater-only endmember)", nrow(j1_ko)
+#     )
+#   ) +
+#   theme_fig1 +
+#   theme(
+#     legend.position = "none",
+#     axis.text.x     = element_text(angle = 45, hjust = 1)
+#   )
+# 
+# ggsave(file.path(FIG_DIR, "KO_succession_J1_2.svg"),
+#        p_J1_fw_ko, width = 2.5, height = 2.5)
+# ggsave(file.path(FIG_DIR, "KO_succession_J1_2.png"),
+#        p_J1_fw_ko, width = 2.5, height = 2.5, dpi = 300)
 # =============================================================================
 # SECTION 7: per-MAG depth response — Stouffer meta-analysis + diagnostics
 #
@@ -1541,13 +1547,6 @@ ggsave(file.path(FIG_DIR, "KO_succession_J1_2.png"),
 #   5. Rank-violation diagnostic for Stouffer-significant MAGs
 #   6. (Optional) downstream heatmap of all 23 MAGs grouped by direction
 # =============================================================================
-
-suppressPackageStartupMessages({
-  library(tidyverse)
-  library(vegan)
-  library(patchwork)
-})
-
 # Floor for the per-site Spearman test
 N_PRIMARY <- 5   # primary analysis
 N_SENS    <- 3   # sensitivity supplementary
@@ -1598,13 +1597,12 @@ cat(sprintf("MAG-site tests at n>=%d: %d (primary)\n",
 cat(sprintf("MAG-site tests at n>=%d: %d (sensitivity)\n",
             N_SENS,    nrow(mag_site_cor_sens)))
 
-write_csv(mag_site_cor_primary,
-          file.path(TAB_DIR, "MAG_perSite_Spearman_primary_n5.csv"))
-write_csv(mag_site_cor_sens,
-          file.path(TAB_DIR, "MAG_perSite_Spearman_sensitivity_n3.csv"))
+# write_csv(mag_site_cor_primary,
+#           file.path(out_tab, "MAG_perSite_Spearman_primary_n5.csv"))
+# write_csv(mag_site_cor_sens,
+#           file.path(out_tab, "MAG_perSite_Spearman_sensitivity_n3.csv"))
 
 # ── 7.2  Stouffer meta-analysis across sites ─────────────────────────────────
-
 stouffer_combine <- function(site_cor_df) {
   site_cor_df %>%
     group_by(bin) %>%
@@ -1650,13 +1648,12 @@ if (nrow(stouffer_mag_sig) > 0) {
   print(as.data.frame(stouffer_mag_sig), digits = 3)
 }
 
-write_csv(stouffer_mag,
-          file.path(TAB_DIR, "MAG_withinSite_Stouffer_primary.csv"))
-write_csv(stouffer_mag_sens,
-          file.path(TAB_DIR, "MAG_withinSite_Stouffer_sensitivity_n3.csv"))
+# write_csv(stouffer_mag,
+#           file.path(out_tab, "MAG_withinSite_Stouffer_primary.csv"))
+# write_csv(stouffer_mag_sens,
+#           file.path(out_tab, "MAG_withinSite_Stouffer_sensitivity_n3.csv"))
 
 # ── 7.3  Site-adjusted LM robustness check ───────────────────────────────────
-
 mag_lm <- mag_trans_long %>%
   group_by(bin) %>%
   filter(n_distinct(site) >= 2, n_distinct(sample) >= 8) %>%
@@ -1684,7 +1681,7 @@ cat(sprintf(
   nrow(mag_lm)
 ))
 
-write_csv(mag_lm, file.path(TAB_DIR, "MAG_withinSite_LM.csv"))
+# write_csv(mag_lm, file.path(out_tab, "MAG_withinSite_LM.csv"))
 
 # Robustness flag: Stouffer BH<0.10 AND LM BH<0.10
 lm_sig_mags <- mag_lm %>%
@@ -1706,8 +1703,8 @@ if (any(stouffer_mag$robust, na.rm = TRUE)) {
   print(stouffer_mag %>% filter(robust) %>% as.data.frame(), digits = 3)
 }
 
-write_csv(stouffer_mag,
-          file.path(TAB_DIR, "MAG_withinSite_Stouffer_primary_withLM.csv"))
+# write_csv(stouffer_mag,
+#           file.path(out_tab, "MAG_withinSite_Stouffer_primary_withLM.csv"))
 
 # ── 7.4  Rank-violation diagnostic for Stouffer-significant MAGs ─────────────
 # NOTE: This is intentionally strict — it tests how close each bin × site
@@ -1769,8 +1766,8 @@ if (nrow(stouffer_mag_sig) > 0) {
     n = Inf
   )
   
-  write_csv(rank_check_mag_wide,
-            file.path(TAB_DIR, "MAG_DIAG_rankviolations.csv"))
+  # write_csv(rank_check_mag_wide,
+  #           file.path(out_tab, "MAG_DIAG_rankviolations.csv"))
 }
 
 loo_stability <- mag_trans_long %>%
@@ -1977,10 +1974,10 @@ p_mag_heat_all <- p_strip + p_main +
     )
   )
 
-ggsave(file.path(FIG_DIR, "MAG_heatmap_allMAGs_trendgrouped.png"),
-       p_mag_heat_all, width = 9, height = 6, dpi = 300)
-ggsave(file.path(FIG_DIR, "MAG_heatmap_allMAGs_trendgrouped.svg"),
-       p_mag_heat_all, width = 9, height = 6)
+# ggsave(file.path(out_fig, "MAG_heatmap_allMAGs_trendgrouped.png"),
+#        p_mag_heat_all, width = 9, height = 6, dpi = 300)
+# ggsave(file.path(out_fig, "MAG_heatmap_allMAGs_trendgrouped.svg"),
+#        p_mag_heat_all, width = 9, height = 6)
 
 cat("Heatmap saved.\n")
 # significant overall depth trend across sites under your BH<0.10 threshold.
@@ -1999,13 +1996,13 @@ saveRDS(
       bh_thresh = 0.10
     )
   ),
-  file.path(TAB_DIR, "MAG_backmap_section7_snapshot.rds")
+  file.path(out_rds, "MAG_backmap_section7_snapshot.rds")
 )
 
 
 suppressPackageStartupMessages(library(tidyverse))
 
-snap <- readRDS("../competetive_mapping_cluster_tabels/Tabels_MAGS/taxonomy/MAG_clustering_taxonomy_snapshot.rds")
+snap <- readRDS(file.path(out_rds,"MAG_clustering_taxonomy_snapshot.rds"))
 mht  <- snap$mag_hc_tax   # already joins QC + GTDB + cluster
 
 lookup <- mht %>%
@@ -2038,8 +2035,8 @@ lookup <- mht %>%
          lowest_defined_rank, lowest_defined_taxon,
          EnvironmentCombined, CtoT0_mean)
 
-write_tsv(lookup, "../2551_Tables/backmap/MAG_taxonomy_lookup.tsv")
-saveRDS(lookup,    "../2551_Tables/backmap/MAG_taxonomy_lookup.rds")
+# write_tsv(lookup, file.path(out_tab, "MAG_taxonomy_lookup.tsv"))
+# saveRDS(lookup,   file.path(out_rds,"MAG_taxonomy_lookup.rds"))
 
 # Print the three Stouffer-significant MAGs with display names:
 stouffer_bins <- c("MaxBin2.SRR27862436.006",
@@ -2047,9 +2044,6 @@ stouffer_bins <- c("MaxBin2.SRR27862436.006",
                    "MetaBAT2.SRR27753744.3")
 lookup %>% filter(bin_short %in% stouffer_bins) %>%
   select(bin_short, display_name, gtdb_phylum, gtdb_class, gtdb_genus)
-
-
-
 
 # =============================================================================
 # SECTION 9: Build Supplementary Table S22 — MAG backmapping
@@ -2075,7 +2069,7 @@ OUT_TAB <- "../2551_Tables/backmap/"
 dir.create(OUT_TAB, showWarnings = FALSE, recursive = TRUE)
 
 # ── Load lookup ─────────────────────────────────────────────────────────────
-lookup <- readRDS("../2551_Tables/backmap/MAG_taxonomy_lookup.rds")
+lookup <- readRDS(file.path(out_rds, "MAG_taxonomy_lookup.rds"))
 
 # Helper: long MEGAHIT name → bin_short  (matches your script 04 convention)
 to_bin_short <- function(x) {
@@ -2164,19 +2158,6 @@ S22g_loo_stability <- loo_stability %>%
   mutate(display_name = rename_mag(bin)) %>%
   select(display_name, site, everything(), -any_of("bin"))
 
-# ── S22h: Statistical test summary (manually curated) ───────────────────────
-S22h_stat_tests <- tribble(
-  ~test,                ~scope,                   ~response,        ~predictor,            ~n, ~statistic, ~effect_metric,     ~effect, ~p_value,  ~notes,
-  "partial dbRDA",      "all samples",            "Hellinger RPM",  "Environment | site",  37, 3.61,       "R²_constrained",   0.161,   0.0001,    "9999 perms restricted within site",
-  "partial dbRDA",      "all samples",            "Hellinger RPM",  "depth | site",        37, 3.08,       "R²_constrained",   0.075,   0.0034,    "9999 perms restricted within site",
-  "PERMANOVA (margin)", "Transient only",         "Bray–Curtis",    "site",                24, 3.79,       "R²_marginal",      0.248,   0.0001,    "by = 'margin', 9999 perms",
-  "PERMANOVA (margin)", "Transient only",         "Bray–Curtis",    "depth",               24, 3.55,       "R²_marginal",      0.116,   0.0006,    "by = 'margin', 9999 perms",
-  "Mantel (pooled)",    "Transient within-site",  "BC distance",    "depth distance",      91, NA,         "Spearman rho",     0.216,   0.0289,    "9999 perms restricted within site",
-  "Spearman per-site",  "Transient J1",           "BC distance",    "depth distance",      45, NA,         "Spearman rho",     0.260,   0.0852,    NA,
-  "Spearman per-site",  "Transient J3",           "BC distance",    "depth distance",      36, NA,         "Spearman rho",     0.017,   0.9202,    NA,
-  "Spearman per-site",  "Transient J4",           "BC distance",    "depth distance",      10, NA,         "Spearman rho",     0.636,   0.0482,    "n=5 samples; underpowered, suggestive only"
-)
-
 # ── Write multi-sheet xlsx + parallel TSVs ──────────────────────────────────
 tables <- list(
   S22a_MAG_inventory       = S22a_MAG_inventory,
@@ -2185,8 +2166,7 @@ tables <- list(
   S22d_RPM                 = S22d_RPM,
   S22e_RPKM                = S22e_RPKM,
   S22f_depth_associations  = S22f_depth_associations,
-  S22g_loo_stability       = S22g_loo_stability,
-  S22h_stat_tests          = S22h_stat_tests
+  S22g_loo_stability       = S22g_loo_stability
 )
 
 wb <- createWorkbook()
@@ -2197,16 +2177,11 @@ walk2(names(tables), tables, function(nm, df) {
   freezePane(wb, nm, firstActiveRow = 2)
 })
 saveWorkbook(wb,
-             file.path(OUT_TAB, "Supplementary_Table_S22_MAG_backmapping.xlsx"),
+             file.path(out_tab, "Supplementary_Table_S22_MAG_backmapping.xlsx"),
              overwrite = TRUE)
 
 walk2(tables, paste0(names(tables), ".tsv"),
-      ~ write_tsv(.x, file.path(OUT_TAB, .y)))
-
-message("Supplementary Table S22 written: ", length(tables),
-        " sheets → ", OUT_TAB)
-
-
+      ~ write_tsv(.x, file.path(out_tab, .y)))
 
 
 

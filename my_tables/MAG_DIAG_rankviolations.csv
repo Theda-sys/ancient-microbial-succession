@@ -1,0 +1,4 @@
+bin,n_samples_J1,n_samples_J3,n_samples_J4,n_violations_J1,n_violations_J3,n_violations_J4,frac_violated_J1,frac_violated_J3,frac_violated_J4,mean_rho,stouffer_z,p_adj,direction,max_frac_violated,noise_flag
+MEGAHIT-MetaBAT2Refined-SRR27753744_SRR27753744.3,10,9,5,9,5,4,0.9,0.56,0.8,0.6900516984783873,2.9461897186772505,0.024664817412005397,Increases with depth,0.9,"HIGH NOISE — direction only, not gradient"
+MEGAHIT-MaxBin2Refined-SRR27753741_SRR27753741.009,10,9,5,10,8,0,1,0.89,0,0.999994476043208,4.94987470631597,8.540046443480626e-6,Increases with depth,1,"HIGH NOISE — direction only, not gradient"
+MEGAHIT-MaxBin2Refined-SRR27862436_SRR27862436.006,10,9,5,10,4,0,1,0.44,0,-0.9999973511159302,-6.420111632349364,3.1320123367892566e-9,Decreases with depth,1,"HIGH NOISE — direction only, not gradient"

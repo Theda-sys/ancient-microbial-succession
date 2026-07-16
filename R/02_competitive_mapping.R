@@ -1627,23 +1627,29 @@ stopifnot(exists("X_counts"), exists("meta_mod"), exists("env_order"),
           exists("depth_fill_scale"))
 
 # ---- 1. Derive authenticated genus list from S9 -----------------------------
-s9 <- read_csv("~/Library/CloudStorage/GoogleDrive-th.bartolomaeus@gmail.com/My Drive/MELT/Submission/Supplementary_Tables/Supplementary_Table_S9.csv", show_col_types = FALSE)
-
+s10 <- read.csv("~/Library/CloudStorage/GoogleDrive-th.bartolomaeus@gmail.com/My Drive/MELT/Submission/Supplementary_Tables/Supplementary_Table_S10.csv")
 # [OPEN — see caveat above]: genus counts as authenticated if damage_authenticated
 # is TRUE in >=1 sample-species row. Change min_samples_pass to tighten this.
 min_samples_pass <- 1
 
-auth_genera <- s9 %>%
+auth_genera <- s10 %>%
   group_by(genus) %>%
   summarise(n_pass = sum(damage_authenticated, na.rm = TRUE), .groups = "drop") %>%
   filter(n_pass >= min_samples_pass) %>%
   pull(genus)
 
-cat(sprintf("Authenticated genera from S9: %d (threshold: pass in >=%d sample)\n",
+cat(sprintf("Authenticated genera from S10: %d (threshold: pass in >=%d sample)\n",
             length(auth_genera), min_samples_pass))
+
+X_counts <- readRDS(file = file.path(out_rds, "prok_genus_x_counts.rds"))
 
 # ---- 2. Restrict existing 158-genus count matrix to authenticated genera ----
 auth_genera_in_X <- intersect(colnames(X_counts), auth_genera)
+# saveRDS(
+#   auth_genera_in_X,
+#   file = file.path(out_rds, "prok_auth_genera_in_X.rds")
+# )
+
 cat(sprintf("Auth genera present in X_counts (158-genus screening set): %d / %d\n",
             length(auth_genera_in_X), length(auth_genera)))
 stopifnot(length(auth_genera_in_X) > 0)
@@ -1657,6 +1663,16 @@ if (length(zero_lib) > 0)
               length(zero_lib), paste(zero_lib, collapse = ", ")))
 
 X_rel_auth <- sweep(X_counts_auth, 1, ifelse(libsize_auth == 0, 1, libsize_auth), "/")
+
+# saveRDS(
+#   X_counts_auth,
+#   file = file.path(out_rds, "prok_genus_x_counts_auth.rds")
+# )
+
+# saveRDS(
+#   X_rel_auth,
+#   file = file.path(out_rds, "prok_genus_x_rel_auth.rds")
+# )
 
 # ---- 3. Prevalence filter + aligned metadata (matches PART 23 exactly) ------
 prev_auth <- colSums(X_rel_auth > 0)

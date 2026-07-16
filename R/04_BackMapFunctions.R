@@ -21,15 +21,17 @@ suppressPackageStartupMessages({
 # SECTION 0: Paths and constants
 # =============================================================================
 
-KOFAM_DIR <- "~/Documents/UiO/Stickelbacks/Manuscript/2551_Tables/BackMap/kofam_for_local"
-SNAP_MAG_PATH <- "../Tabels_MAGS/combined_qc/combined_all_chunks/MAG_authentication_snapshot.rds"
-SNAP_BM_PATH  <- "../competetive_mapping_cluster_tabels/2551_Tables/backmap/MAG_backmap_section3_snapshot.rds"
-FIG_DIR <- "../2551_Figures/kofam/"
-TAB_DIR <- "../2551_Tables/kofam/"
+base_dir <- normalizePath("~/Documents/UiO/Stickelbacks/manuscript_final/MAGs/", mustWork = TRUE)
+out_fig  <- "/Users/tubartol/Documents/UiO/Stickelbacks/manuscript_final/figures" 
+out_tab  <- "/Users/tubartol/Documents/UiO/Stickelbacks/manuscript_final/tabels"
+out_rds  <- "/Users/tubartol/Documents/UiO/Stickelbacks/manuscript_final/dataframes"
+my_tab   <- "/Users/tubartol/Documents/UiO/Stickelbacks/manuscript_final/my_tabels"
+META_CSV  <- file.path(my_tab,"meta_ord37_clean.csv")
+TAX_SNAP   <- file.path(out_rds, "MAG_clustering_taxonomy_snapshot.rds")
 
-dir.create(FIG_DIR, showWarnings = FALSE, recursive = TRUE)
-dir.create(TAB_DIR, showWarnings = FALSE, recursive = TRUE)
-dir.create(file.path(TAB_DIR, "parsed"), showWarnings = FALSE, recursive = TRUE)
+KOFAM_DIR <- "~/Documents/UiO/Stickelbacks/Manuscript/2551_Tables/BackMap/kofam_for_local"
+SNAP_MAG_PATH <- file.path(out_rds, "MAG_authentication_snapshot.rds")
+SNAP_BM_PATH  <- file.path(out_rds,"MAG_backmap_section3_snapshot.rds")
 
 cols_env  <- c(Marine = "#CD5C5C", Transient = "#71797E", Freshwater = "#4682B4")
 env_order <- c("Marine", "Transient", "Freshwater")
@@ -151,323 +153,327 @@ print(summary(rowSums(ko_sample_mat)))
 
 # write_csv(
 #   as.data.frame(ko_sample_mat) %>% rownames_to_column("sample"),
-#   file.path(TAB_DIR, "KO_sample_matrix.csv")
+#   file.path(out_tab, "KO_sample_matrix.csv")
+# )
+
+# saveRDS(
+#   as.data.frame(ko_sample_mat) %>% rownames_to_column("sample"),
+#   file.path(my_tab, "KO_sample_matrix.rds")
 # )
 
 # =============================================================================
-# SECTION 4: Partial dbRDA — all samples
+# SECTION 4: Partial dbRDA —> s.h 099_community_testing_all.R
 # =============================================================================
-
-stopifnot(all(rownames(ko_sample_mat) %in% rownames(meta)))
-meta_aligned <- meta[rownames(ko_sample_mat), ]
-stopifnot(identical(rownames(ko_sample_mat), rownames(meta_aligned)))
-
-ko_hell <- decostand(ko_sample_mat, method = "hellinger")
-
-dbrda_ko_env <- dbrda(ko_hell ~ environment + Condition(site),
-                      data = meta_aligned, dist = "euclidean")
-dbrda_ko_dep <- dbrda(ko_hell ~ depth_cm + Condition(site),
-                      data = meta_aligned, dist = "euclidean")
-
-set.seed(42)
-h <- how(nperm = 9999, blocks = meta_aligned$site)
-
-perm_ko_env <- anova(dbrda_ko_env, permutations = h, by = "term")
-perm_ko_dep <- anova(dbrda_ko_dep, permutations = h, by = "term")
-
-# Report adjusted R² — unadjusted always > 0 and increases with predictors
-r2_ko_env <- RsquareAdj(dbrda_ko_env)$adj.r.squared
-r2_ko_dep <- RsquareAdj(dbrda_ko_dep)$adj.r.squared
-
-cat("\n════════════════════════════════════════\n")
-cat("  KO-level partial dbRDA (Hellinger, adj. R²)\n")
-cat(sprintf("  %d samples × %d KOs\n", nrow(ko_hell), ncol(ko_hell)))
-cat("════════════════════════════════════════\n")
-cat(sprintf("Environment | site  F=%.2f  P=%.4f  adj.R²=%.1f%%\n",
-            perm_ko_env[1,"F"], perm_ko_env[1,"Pr(>F)"], r2_ko_env * 100))
-cat(sprintf("Depth       | site  F=%.2f  P=%.4f  adj.R²=%.1f%%\n",
-            perm_ko_dep[1,"F"], perm_ko_dep[1,"Pr(>F)"], r2_ko_dep * 100))
-cat("════════════════════════════════════════\n")
-cat(sprintf("\nMAG-level dbRDA (adj. R², for comparison):\n"))
-cat(sprintf("Environment | site  adj.R²=%.1f%%\n",
-            RsquareAdj(snap_backmap$dbrda_env)$adj.r.squared * 100))
-cat(sprintf("Depth       | site  adj.R²=%.1f%%\n",
-            RsquareAdj(snap_backmap$dbrda_dep)$adj.r.squared * 100))
-
-write_csv(
-  tibble(
-    term         = c("Environment | site", "Depth | site"),
-    F_stat       = c(perm_ko_env[1,"F"],       perm_ko_dep[1,"F"]),
-    p_value      = c(perm_ko_env[1,"Pr(>F)"],  perm_ko_dep[1,"Pr(>F)"]),
-    adj_R2_pct   = c(r2_ko_env * 100,          r2_ko_dep * 100),
-    n_samples    = nrow(meta_aligned),
-    n_KOs        = ncol(ko_hell),
-    normalisation = "KO count / genome_len_kb × MAG RPM, Hellinger",
-    distance     = "Euclidean on Hellinger-transformed matrix",
-    permutations = "9999, blocks = site"
-  ),
-  file.path(TAB_DIR, "KO_dbRDA_results.csv")
-)
-
-
-
-scores_sites <- scores(dbrda_ko_env, display = "sites", choices = 1:2)
-
-ord_df <- as.data.frame(scores_sites) %>%
-  rownames_to_column("sample_dup") %>%
-  left_join(meta %>% select(sample_dup, sample, environment, site, depth_norm),
-            by = "sample_dup")
-
-eig        <- eigenvals(dbrda_ko_env)
-total_var  <- sum(eig)
-dbRDA1_pct <- 100 * eig[1] / total_var
-dbRDA2_pct <- 100 * eig[2] / total_var
-
-p_ord <- ggplot(ord_df, aes(x = dbRDA1, y = dbRDA2)) +
-  stat_ellipse(
-    aes(colour = environment, group = environment),
-    type = "t", level = 0.75, linewidth = 0.5
-  ) +
-  geom_point(aes(fill = environment, shape = site),
-             size = 3, alpha = 0.9, colour = "grey20", stroke = 0.3) +
-  scale_fill_manual(values = cols_env, name = "Environment") +
-  scale_colour_manual(values = cols_env, guide = "none") +
-  scale_shape_manual(values = c(J1 = 21, J3 = 22, J4 = 24), name = "Site") +
-  labs(
-    title = "Partial dbRDA — kofam profiles",
-    subtitle = sprintf(
-      "23 authenticated MAGs  \u2022  Environment \u2502 site:  F = %.2f,  P = %.4f,  R\u00B2 = %.1f%%  \u2022  n = %d",
-      perm_env[1, "F"], perm_env[1, "Pr(>F)"], r2_env * 100, nrow(meta)
-    ),
-    x = sprintf("dbRDA1 (%.1f%%)", dbRDA1_pct),
-    y = sprintf("dbRDA2 (%.1f%%)", dbRDA2_pct)
-  ) +
-  theme_fig1 +
-  theme(
-    plot.title    = element_text(size = 11),
-    plot.subtitle = element_text(size = 8, colour = "grey30")
-  )
-
-ggsave(file.path(FIG_DIR, "KO_backmap_dbRDA_ordination.png"),
-       p_ord, width = 6, height = 4, dpi = 300)
-ggsave(file.path(FIG_DIR, "KO_backmap_dbRDA_ordination.svg"),
-       p_ord, width = 6, height = 4)
-
-## 1) Site scores
-scores_sites <- scores(dbrda_ko_env, display = "sites", choices = 1:2)
-
-ord_df <- as.data.frame(scores_sites) %>%
-  rownames_to_column("sample_dup") %>%
-  left_join(
-    meta %>% select(sample_dup, sample, environment, site, depth_norm),
-    by = "sample_dup"
-  )
-
-## 2) Axis percentages
-## Use constrained eigenvalues only, and drop negative ones for the annotation
-eig_con <- eigenvals(dbrda_ko_env, constrained = TRUE)
-eig_pos <- eig_con[eig_con > 0]
-
-dbRDA1_pct <- 100 * eig_pos[1] / sum(eig_pos)
-dbRDA2_pct <- 100 * eig_pos[2] / sum(eig_pos)
-
-## 3) Order environments for the arrow path
-env_order <- c("Marine", "Transient", "Freshwater")
-
-cent_env <- ord_df %>%
-  mutate(environment = factor(environment, levels = env_order)) %>%
-  group_by(environment) %>%
-  summarise(
-    dbRDA1 = mean(dbRDA1, na.rm = TRUE),
-    dbRDA2 = mean(dbRDA2, na.rm = TRUE),
-    n = dplyr::n(),
-    .groups = "drop"
-  ) %>%
-  arrange(environment)
-
-cent_arrows <- cent_env %>%
-  mutate(
-    dbRDA1_end = lead(dbRDA1),
-    dbRDA2_end = lead(dbRDA2)
-  ) %>%
-  filter(!is.na(dbRDA1_end))
-
-
-
-
-## 4) Plot
-
-
-## 4) Plot
-depth_gradient_colours <- c("#fde0dd", "#fa9fb5", "#c51b8a", "#49006a")
-# light pink (shallow/recent) → dark purple (deep/ancient)
-
-depth_fill_scale <- function(...) {
-  scale_fill_gradientn(
-    colours  = depth_gradient_colours,
-    na.value = "grey70",
-    name     = "Norm. depth\n(within site)",
-    limits   = c(0, 1),
-    breaks   = c(0, 0.5, 1),
-    labels   = c("shallow\n(recent)", "mid", "deep\n(ancient)"),
-    guide    = guide_colorbar(
-      barheight      = 4,
-      barwidth       = 0.8,
-      title.position = "top",
-      order          = 1
-    ),
-    ...
-  )
-}
-p_ord2 <- ggplot(ord_df, aes(x = dbRDA1, y = dbRDA2)) +
-  
-  stat_ellipse(
-    aes(colour = environment, group = environment),
-    type = "t",
-    level = 0.75,
-    linewidth = 0.5,
-    linetype = "dashed",
-    alpha = 0.7
-  ) +
-  
-  geom_segment(
-    data = cent_arrows,
-    aes(
-      x = dbRDA1, y = dbRDA2,
-      xend = dbRDA1_end, yend = dbRDA2_end
-    ),
-    inherit.aes = FALSE,
-    linewidth = 2.6,
-    colour = "white",
-    lineend = "round",
-    arrow = arrow(length = unit(0.25, "cm"), type = "closed")
-  ) +
-  
-  geom_segment(
-    data = cent_arrows,
-    aes(
-      x = dbRDA1, y = dbRDA2,
-      xend = dbRDA1_end, yend = dbRDA2_end,
-      colour = environment
-    ),
-    inherit.aes = FALSE,
-    linewidth = 1.2,
-    lineend = "round",
-    arrow = arrow(length = unit(0.20, "cm"), type = "closed")
-  ) +
-  
-  geom_point(
-    aes(fill = depth_norm, shape = site),
-    size = 3,
-    alpha = 0.95,
-    colour = "grey20",
-    stroke = 0.35
-  ) +
-  
-  geom_point(
-    data = cent_env,
-    aes(x = dbRDA1, y = dbRDA2, colour = environment),
-    inherit.aes = FALSE,
-    shape = 3,
-    size = 4,
-    stroke = 1.2
-  ) +
-  
-  ggrepel::geom_label_repel(
-    data = cent_env,
-    aes(
-      x = dbRDA1, y = dbRDA2,
-      label = paste0(environment, "\n(n=", n, ")"),
-      colour = environment
-    ),
-    inherit.aes = FALSE,
-    size = 3,
-    fontface = "bold",
-    fill = scales::alpha("white", 0.85),
-    label.size = 0.2,
-    box.padding = 0.5,
-    label.padding = unit(0.15, "cm"),
-    show.legend = FALSE
-  ) +
-  
-  scale_colour_manual(values = cols_env, name = "Environment") +
-  depth_fill_scale() +    # replaces scale_fill_identity — produces legend
-  scale_shape_manual(
-    values = c(J1 = 21, J3 = 24, J4 = 22),
-    name = "Site"
-  ) +
-  
-  labs(
-    x = sprintf("dbRDA1 (%.1f%%)", dbRDA1_pct),
-    y = sprintf("dbRDA2 (%.1f%%)", dbRDA2_pct)
-  ) +
-  
-  theme_fig1 +
-  theme(axis.text = element_text(size = 12),
-        legend.position = "none"
-  )
-
-ggsave(
-  file.path(FIG_DIR, "KO_backmap_dbRDA_ordination_improved_noLeg.png"),
-  p_ord2, w = 3, h = 3, dpi = 300
-)
-
-ggsave(
-  file.path(FIG_DIR, "KO_backmap_dbRDA_ordination_improved_noLeg.svg"),
-  p_ord2, w = 3, h = 3
-)
-
-# =============================================================================
-# SECTION 5: Within-site stratified Mantel (Transient only)
-# =============================================================================
-
+# stopifnot(all(rownames(ko_sample_mat) %in% rownames(meta)))
+# meta_aligned <- meta[rownames(ko_sample_mat), ]
+# stopifnot(identical(rownames(ko_sample_mat), rownames(meta_aligned)))
+# 
+# ko_hell <- decostand(ko_sample_mat, method = "hellinger")
+# 
+# dbrda_ko_env <- dbrda(ko_hell ~ environment + Condition(site),
+#                       data = meta_aligned, dist = "euclidean")
+# dbrda_ko_dep <- dbrda(ko_hell ~ depth_cm + Condition(site),
+#                       data = meta_aligned, dist = "euclidean")
+# 
+# set.seed(42)
+# h <- how(nperm = 9999, blocks = meta_aligned$site)
+# 
+# perm_ko_env <- anova(dbrda_ko_env, permutations = h, by = "term")
+# perm_ko_dep <- anova(dbrda_ko_dep, permutations = h, by = "term")
+# 
+# # Report adjusted R² — unadjusted always > 0 and increases with predictors
+# r2_ko_env <- RsquareAdj(dbrda_ko_env)$adj.r.squared
+# r2_ko_dep <- RsquareAdj(dbrda_ko_dep)$adj.r.squared
+# 
+# cat("\n════════════════════════════════════════\n")
+# cat("  KO-level partial dbRDA (Hellinger, adj. R²)\n")
+# cat(sprintf("  %d samples × %d KOs\n", nrow(ko_hell), ncol(ko_hell)))
+# cat("════════════════════════════════════════\n")
+# cat(sprintf("Environment | site  F=%.2f  P=%.4f  adj.R²=%.1f%%\n",
+#             perm_ko_env[1,"F"], perm_ko_env[1,"Pr(>F)"], r2_ko_env * 100))
+# cat(sprintf("Depth       | site  F=%.2f  P=%.4f  adj.R²=%.1f%%\n",
+#             perm_ko_dep[1,"F"], perm_ko_dep[1,"Pr(>F)"], r2_ko_dep * 100))
+# cat("════════════════════════════════════════\n")
+# cat(sprintf("\nMAG-level dbRDA (adj. R², for comparison):\n"))
+# cat(sprintf("Environment | site  adj.R²=%.1f%%\n",
+#             RsquareAdj(snap_backmap$dbrda_env)$adj.r.squared * 100))
+# cat(sprintf("Depth       | site  adj.R²=%.1f%%\n",
+#             RsquareAdj(snap_backmap$dbrda_dep)$adj.r.squared * 100))
+# 
+# write_csv(
+#   tibble(
+#     term         = c("Environment | site", "Depth | site"),
+#     F_stat       = c(perm_ko_env[1,"F"],       perm_ko_dep[1,"F"]),
+#     p_value      = c(perm_ko_env[1,"Pr(>F)"],  perm_ko_dep[1,"Pr(>F)"]),
+#     adj_R2_pct   = c(r2_ko_env * 100,          r2_ko_dep * 100),
+#     n_samples    = nrow(meta_aligned),
+#     n_KOs        = ncol(ko_hell),
+#     normalisation = "KO count / genome_len_kb × MAG RPM, Hellinger",
+#     distance     = "Euclidean on Hellinger-transformed matrix",
+#     permutations = "9999, blocks = site"
+#   ),
+#   file.path(TAB_DIR, "KO_dbRDA_results.csv")
+# )
+# 
+# 
+# 
+# scores_sites <- scores(dbrda_ko_env, display = "sites", choices = 1:2)
+# 
+# ord_df <- as.data.frame(scores_sites) %>%
+#   rownames_to_column("sample_dup") %>%
+#   left_join(meta %>% select(sample_dup, sample, environment, site, depth_norm),
+#             by = "sample_dup")
+# 
+# eig        <- eigenvals(dbrda_ko_env)
+# total_var  <- sum(eig)
+# dbRDA1_pct <- 100 * eig[1] / total_var
+# dbRDA2_pct <- 100 * eig[2] / total_var
+# 
+# p_ord <- ggplot(ord_df, aes(x = dbRDA1, y = dbRDA2)) +
+#   stat_ellipse(
+#     aes(colour = environment, group = environment),
+#     type = "t", level = 0.75, linewidth = 0.5
+#   ) +
+#   geom_point(aes(fill = environment, shape = site),
+#              size = 3, alpha = 0.9, colour = "grey20", stroke = 0.3) +
+#   scale_fill_manual(values = cols_env, name = "Environment") +
+#   scale_colour_manual(values = cols_env, guide = "none") +
+#   scale_shape_manual(values = c(J1 = 21, J3 = 22, J4 = 24), name = "Site") +
+#   labs(
+#     title = "Partial dbRDA — kofam profiles",
+#     subtitle = sprintf(
+#       "23 authenticated MAGs  \u2022  Environment \u2502 site:  F = %.2f,  P = %.4f,  R\u00B2 = %.1f%%  \u2022  n = %d",
+#       perm_env[1, "F"], perm_env[1, "Pr(>F)"], r2_env * 100, nrow(meta)
+#     ),
+#     x = sprintf("dbRDA1 (%.1f%%)", dbRDA1_pct),
+#     y = sprintf("dbRDA2 (%.1f%%)", dbRDA2_pct)
+#   ) +
+#   theme_fig1 +
+#   theme(
+#     plot.title    = element_text(size = 11),
+#     plot.subtitle = element_text(size = 8, colour = "grey30")
+#   )
+# 
+# ggsave(file.path(FIG_DIR, "KO_backmap_dbRDA_ordination.png"),
+#        p_ord, width = 6, height = 4, dpi = 300)
+# ggsave(file.path(FIG_DIR, "KO_backmap_dbRDA_ordination.svg"),
+#        p_ord, width = 6, height = 4)
+# 
+# ## 1) Site scores
+# scores_sites <- scores(dbrda_ko_env, display = "sites", choices = 1:2)
+# 
+# ord_df <- as.data.frame(scores_sites) %>%
+#   rownames_to_column("sample_dup") %>%
+#   left_join(
+#     meta %>% select(sample_dup, sample, environment, site, depth_norm),
+#     by = "sample_dup"
+#   )
+# 
+# ## 2) Axis percentages
+# ## Use constrained eigenvalues only, and drop negative ones for the annotation
+# eig_con <- eigenvals(dbrda_ko_env, constrained = TRUE)
+# eig_pos <- eig_con[eig_con > 0]
+# 
+# dbRDA1_pct <- 100 * eig_pos[1] / sum(eig_pos)
+# dbRDA2_pct <- 100 * eig_pos[2] / sum(eig_pos)
+# 
+# ## 3) Order environments for the arrow path
+# env_order <- c("Marine", "Transient", "Freshwater")
+# 
+# cent_env <- ord_df %>%
+#   mutate(environment = factor(environment, levels = env_order)) %>%
+#   group_by(environment) %>%
+#   summarise(
+#     dbRDA1 = mean(dbRDA1, na.rm = TRUE),
+#     dbRDA2 = mean(dbRDA2, na.rm = TRUE),
+#     n = dplyr::n(),
+#     .groups = "drop"
+#   ) %>%
+#   arrange(environment)
+# 
+# cent_arrows <- cent_env %>%
+#   mutate(
+#     dbRDA1_end = lead(dbRDA1),
+#     dbRDA2_end = lead(dbRDA2)
+#   ) %>%
+#   filter(!is.na(dbRDA1_end))
+# 
+# 
+# 
+# 
+# ## 4) Plot
+# 
+# 
+# ## 4) Plot
+# depth_gradient_colours <- c("#fde0dd", "#fa9fb5", "#c51b8a", "#49006a")
+# # light pink (shallow/recent) → dark purple (deep/ancient)
+# 
+# depth_fill_scale <- function(...) {
+#   scale_fill_gradientn(
+#     colours  = depth_gradient_colours,
+#     na.value = "grey70",
+#     name     = "Norm. depth\n(within site)",
+#     limits   = c(0, 1),
+#     breaks   = c(0, 0.5, 1),
+#     labels   = c("shallow\n(recent)", "mid", "deep\n(ancient)"),
+#     guide    = guide_colorbar(
+#       barheight      = 4,
+#       barwidth       = 0.8,
+#       title.position = "top",
+#       order          = 1
+#     ),
+#     ...
+#   )
+# }
+# p_ord2 <- ggplot(ord_df, aes(x = dbRDA1, y = dbRDA2)) +
+#   
+#   stat_ellipse(
+#     aes(colour = environment, group = environment),
+#     type = "t",
+#     level = 0.75,
+#     linewidth = 0.5,
+#     linetype = "dashed",
+#     alpha = 0.7
+#   ) +
+#   
+#   geom_segment(
+#     data = cent_arrows,
+#     aes(
+#       x = dbRDA1, y = dbRDA2,
+#       xend = dbRDA1_end, yend = dbRDA2_end
+#     ),
+#     inherit.aes = FALSE,
+#     linewidth = 2.6,
+#     colour = "white",
+#     lineend = "round",
+#     arrow = arrow(length = unit(0.25, "cm"), type = "closed")
+#   ) +
+#   
+#   geom_segment(
+#     data = cent_arrows,
+#     aes(
+#       x = dbRDA1, y = dbRDA2,
+#       xend = dbRDA1_end, yend = dbRDA2_end,
+#       colour = environment
+#     ),
+#     inherit.aes = FALSE,
+#     linewidth = 1.2,
+#     lineend = "round",
+#     arrow = arrow(length = unit(0.20, "cm"), type = "closed")
+#   ) +
+#   
+#   geom_point(
+#     aes(fill = depth_norm, shape = site),
+#     size = 3,
+#     alpha = 0.95,
+#     colour = "grey20",
+#     stroke = 0.35
+#   ) +
+#   
+#   geom_point(
+#     data = cent_env,
+#     aes(x = dbRDA1, y = dbRDA2, colour = environment),
+#     inherit.aes = FALSE,
+#     shape = 3,
+#     size = 4,
+#     stroke = 1.2
+#   ) +
+#   
+#   ggrepel::geom_label_repel(
+#     data = cent_env,
+#     aes(
+#       x = dbRDA1, y = dbRDA2,
+#       label = paste0(environment, "\n(n=", n, ")"),
+#       colour = environment
+#     ),
+#     inherit.aes = FALSE,
+#     size = 3,
+#     fontface = "bold",
+#     fill = scales::alpha("white", 0.85),
+#     label.size = 0.2,
+#     box.padding = 0.5,
+#     label.padding = unit(0.15, "cm"),
+#     show.legend = FALSE
+#   ) +
+#   
+#   scale_colour_manual(values = cols_env, name = "Environment") +
+#   depth_fill_scale() +    # replaces scale_fill_identity — produces legend
+#   scale_shape_manual(
+#     values = c(J1 = 21, J3 = 24, J4 = 22),
+#     name = "Site"
+#   ) +
+#   
+#   labs(
+#     x = sprintf("dbRDA1 (%.1f%%)", dbRDA1_pct),
+#     y = sprintf("dbRDA2 (%.1f%%)", dbRDA2_pct)
+#   ) +
+#   
+#   theme_fig1 +
+#   theme(axis.text = element_text(size = 12),
+#         legend.position = "none"
+#   )
+# 
+# ggsave(
+#   file.path(FIG_DIR, "KO_backmap_dbRDA_ordination_improved_noLeg.png"),
+#   p_ord2, w = 3, h = 3, dpi = 300
+# )
+# 
+# ggsave(
+#   file.path(FIG_DIR, "KO_backmap_dbRDA_ordination_improved_noLeg.svg"),
+#   p_ord2, w = 3, h = 3
+# )
+# 
+# # =============================================================================
+# # SECTION 5: Within-site stratified Mantel (Transient only)
+# # =============================================================================
+# 
 trans_meta_ko <- meta_aligned %>% filter(environment == "Transient")
 ko_trans      <- ko_sample_mat[trans_meta_ko$sample_dup, , drop = FALSE]
-ko_trans_hell <- decostand(ko_trans, "hellinger")
-bc_ko         <- as.matrix(vegdist(ko_trans_hell, method = "bray"))
-
-within_site_pairs_ko <- do.call(rbind, lapply(unique(trans_meta_ko$site), function(s) {
-  samp_s <- trans_meta_ko$sample_dup[trans_meta_ko$site == s]
-  if (length(samp_s) < 2) return(NULL)
-  idx <- combn(seq_along(samp_s), 2)
-  s1  <- samp_s[idx[1,]]; s2 <- samp_s[idx[2,]]
-  data.frame(
-    site       = s, s1 = s1, s2 = s2,
-    bc_dist    = mapply(function(a, b) bc_ko[a, b], s1, s2),
-    depth_dist = abs(
-      trans_meta_ko$depth_cm[match(s1, trans_meta_ko$sample_dup)] -
-        trans_meta_ko$depth_cm[match(s2, trans_meta_ko$sample_dup)]
-    ), stringsAsFactors = FALSE
-  )
-}))
-
-# Per-site correlations are the primary result — pooled is context only
-site_cors_ko <- within_site_pairs_ko %>%
-  group_by(site) %>%
-  summarise(
-    r_site = cor(depth_dist, bc_dist, method = "spearman"),
-    n_pairs = n(),
-    .groups = "drop"
-  )
-cat("\nPer-site Mantel correlations (primary result):\n")
-print(site_cors_ko)
-
-set.seed(42)
-obs_r_ko <- cor(within_site_pairs_ko$depth_dist,
-                within_site_pairs_ko$bc_dist, method = "spearman")
-
-perm_r_ko <- replicate(9999, {
-  pd <- ave(within_site_pairs_ko$depth_dist, within_site_pairs_ko$site,
-            FUN = function(x) sample(x))
-  cor(pd, within_site_pairs_ko$bc_dist, method = "spearman")
-})
-p_val_ko <- mean(abs(perm_r_ko) >= abs(obs_r_ko))
-
-cat(sprintf("\nKO within-site Mantel (pooled, permuted within site):\n"))
-cat(sprintf("  r=%.4f, p=%.4f  (n=%d pairs)\n",
-            obs_r_ko, p_val_ko, nrow(within_site_pairs_ko)))
-cat("  NOTE: pooled r is summary statistic only — report per-site above\n")
-
+# ko_trans_hell <- decostand(ko_trans, "hellinger")
+# bc_ko         <- as.matrix(vegdist(ko_trans_hell, method = "bray"))
+# 
+# within_site_pairs_ko <- do.call(rbind, lapply(unique(trans_meta_ko$site), function(s) {
+#   samp_s <- trans_meta_ko$sample_dup[trans_meta_ko$site == s]
+#   if (length(samp_s) < 2) return(NULL)
+#   idx <- combn(seq_along(samp_s), 2)
+#   s1  <- samp_s[idx[1,]]; s2 <- samp_s[idx[2,]]
+#   data.frame(
+#     site       = s, s1 = s1, s2 = s2,
+#     bc_dist    = mapply(function(a, b) bc_ko[a, b], s1, s2),
+#     depth_dist = abs(
+#       trans_meta_ko$depth_cm[match(s1, trans_meta_ko$sample_dup)] -
+#         trans_meta_ko$depth_cm[match(s2, trans_meta_ko$sample_dup)]
+#     ), stringsAsFactors = FALSE
+#   )
+# }))
+# 
+# # Per-site correlations are the primary result — pooled is context only
+# site_cors_ko <- within_site_pairs_ko %>%
+#   group_by(site) %>%
+#   summarise(
+#     r_site = cor(depth_dist, bc_dist, method = "spearman"),
+#     n_pairs = n(),
+#     .groups = "drop"
+#   )
+# cat("\nPer-site Mantel correlations (primary result):\n")
+# print(site_cors_ko)
+# 
+# set.seed(42)
+# obs_r_ko <- cor(within_site_pairs_ko$depth_dist,
+#                 within_site_pairs_ko$bc_dist, method = "spearman")
+# 
+# perm_r_ko <- replicate(9999, {
+#   pd <- ave(within_site_pairs_ko$depth_dist, within_site_pairs_ko$site,
+#             FUN = function(x) sample(x))
+#   cor(pd, within_site_pairs_ko$bc_dist, method = "spearman")
+# })
+# p_val_ko <- mean(abs(perm_r_ko) >= abs(obs_r_ko))
+# 
+# cat(sprintf("\nKO within-site Mantel (pooled, permuted within site):\n"))
+# cat(sprintf("  r=%.4f, p=%.4f  (n=%d pairs)\n",
+#             obs_r_ko, p_val_ko, nrow(within_site_pairs_ko)))
+# cat("  NOTE: pooled r is summary statistic only — report per-site above\n")
+# 
 # =============================================================================
 # SECTION 6: KO-level within-site depth analysis (genus-parallel workflow)
 # =============================================================================
@@ -622,10 +628,10 @@ stouffer_ko_robust <- stouffer_ko %>% filter(robust)
 cat(sprintf("Robust KOs (Stouffer + LM BH<0.10, direction agreed): %d\n",
             nrow(stouffer_ko_robust)))
 
-# write_csv(stouffer_ko,        file.path(TAB_DIR, "KO_withinSite_Stouffer.csv"))
-# write_csv(stouffer_ko_sig,    file.path(TAB_DIR, "KO_withinSite_Stouffer_sig.csv"))
-# write_csv(stouffer_ko_multi,  file.path(TAB_DIR, "KO_withinSite_Stouffer_multiMAG_sig.csv"))
-# write_csv(stouffer_ko_robust, file.path(TAB_DIR, "KO_withinSite_Stouffer_robust.csv"))
+# write_csv(stouffer_ko,        file.path(out_tab, "KO_withinSite_Stouffer.csv"))
+# write_csv(stouffer_ko_sig,    file.path(out_tab, "KO_withinSite_Stouffer_sig.csv"))
+# write_csv(stouffer_ko_multi,  file.path(out_tab, "KO_withinSite_Stouffer_multiMAG_sig.csv"))
+# write_csv(stouffer_ko_robust, file.path(out_tab, "KO_withinSite_Stouffer_robust.csv"))
 
 # ── 6f. Rank-violation diagnostic ───────────────────────────────────────────
 robust_kos <- stouffer_ko_robust %>% pull(KO)
@@ -685,7 +691,7 @@ cat(sprintf("Robust KOs with ACCEPTABLE rank violations: %d / %d\n",
             nrow(rank_check_ko_wide)))
 
 # write_csv(rank_check_ko_wide,
-#           file.path(TAB_DIR, "DIAG_rankviolations_robust_KO.csv"))
+#           file.path(out_tab, "DIAG_rankviolations_robust_KO.csv"))
 
 # ── 6g. LOO stability ────────────────────────────────────────────────────────
 loo_stability_ko <- ko_trans_long %>%
@@ -712,9 +718,9 @@ loo_stability_ko <- ko_trans_long %>%
   ungroup()
 
 # write_csv(loo_stability_ko,
-#           file.path(TAB_DIR, "DIAG_LOO_stability_robust_KO.csv"))
+#           file.path(out, "DIAG_LOO_stability_robust_KO.csv"))
 
-
+sum(loo_stability_ko$loo_sign_stable, na.rm = TRUE)
 # =============================================================================
 # SECTION 6: KEGG pathway + BRITE aggregation
 # =============================================================================
@@ -783,8 +789,8 @@ cat(sprintf("\nPathway Stouffer BH<0.10: %d / %d tested (multi-MAG, >= 3 KOs)\n"
 cat("NOTE: pathway p-values are not calibrated (non-independent KOs) —\n")
 cat("use n_KO_robust as primary evidence, p_adj_pw for ranking only.\n")
 
-# write_csv(pw_stouffer,     file.path(TAB_DIR, "KO_pathway_Stouffer.csv"))
-# write_csv(pw_stouffer_sig, file.path(TAB_DIR, "KO_pathway_Stouffer_sig.csv"))
+# write_csv(pw_stouffer,     file.path(out_tab, "KO_pathway_Stouffer.csv"))
+# write_csv(pw_stouffer_sig, file.path(out_tab, "KO_pathway_Stouffer_sig.csv"))
 
 # ── 6c. KEGG BRITE hierarchy ─────────────────────────────────────────────────
 kegg_brite_path <- file.path(KOFAM_DIR, "kegg_brite.rds")
@@ -870,7 +876,7 @@ print(brite_summary, n = 30)
 # ── 6e. Unannotated significant multi-MAG KOs ────────────────────────────────
 ko_no_pathway <- stouffer_ko_multi %>%
   filter(!KO %in% pw_ko$KO) %>%
-  left_join(ko_defs, by = "KO") %>%
+  # left_join(ko_defs, by = "KO") %>%
   arrange(p_adj, desc(abs(mean_rho)))
 
 cat(sprintf("\nSignificant multi-MAG KOs with no pathway annotation: %d\n",
@@ -879,36 +885,34 @@ if (nrow(ko_no_pathway) > 0) {
   print(ko_no_pathway %>%
           select(KO, KO_definition, n_mags, mean_rho, p_adj, direction) %>%
           head(20), n = 20)
-  write_csv(ko_no_pathway,
-            file.path(TAB_DIR, "KO_sig_no_pathway_annotation.csv"))
+  # write_csv(ko_no_pathway,
+  #           file.path(out_tab, "KO_sig_no_pathway_annotation.csv"))
 }
 
 # =============================================================================
 # SECTION 7: Snapshot
 # =============================================================================
 
-saveRDS(
-  list(
-    ko_sample_mat      = ko_sample_mat,
-    ko_trans_hell      = ko_trans_hell,
-    stouffer_ko        = stouffer_ko,
-    stouffer_ko_sig    = stouffer_ko_sig,
-    stouffer_ko_multi  = stouffer_ko_multi,
-    stouffer_ko_robust = stouffer_ko_robust,
-    pw_stouffer        = pw_stouffer,
-    pw_stouffer_sig    = pw_stouffer_sig,
-    pw_sig_annotated   = pw_sig_annotated,
-    brite_summary      = brite_summary,
-    rank_check_ko_wide = rank_check_ko_wide,
-    dbrda_ko_env       = dbrda_ko_env,
-    dbrda_ko_dep       = dbrda_ko_dep,
-    perm_ko_env        = perm_ko_env,
-    perm_ko_dep        = perm_ko_dep
-  ),
-  file.path(TAB_DIR, "KO_section_snapshot.rds")
-)
-cat("\nSnapshot saved.\n")
-
+# saveRDS(
+#   list(
+#     ko_sample_mat      = ko_sample_mat,
+#     ko_trans_hell      = ko_trans_hell,
+#     stouffer_ko        = stouffer_ko,
+#     stouffer_ko_sig    = stouffer_ko_sig,
+#     stouffer_ko_multi  = stouffer_ko_multi,
+#     stouffer_ko_robust = stouffer_ko_robust,
+#     pw_stouffer        = pw_stouffer,
+#     pw_stouffer_sig    = pw_stouffer_sig,
+#     pw_sig_annotated   = pw_sig_annotated,
+#     brite_summary      = brite_summary,
+#     rank_check_ko_wide = rank_check_ko_wide,
+#     dbrda_ko_env       = dbrda_ko_env,
+#     dbrda_ko_dep       = dbrda_ko_dep,
+#     perm_ko_env        = perm_ko_env,
+#     perm_ko_dep        = perm_ko_dep
+#   ),
+#   file.path(out_rds, "KO_section_snapshot.rds")
+# )
 
 # Pick 10 highest-|rho| robust KOs
 top10_robust <- stouffer_ko_robust %>%
@@ -935,8 +939,8 @@ ggplot(diag_long, aes(x = depth_cm, y = abund, colour = site)) +
        x = "Depth (cm)", y = "KO abundance (MAG-weighted RPM)") +
   theme_bw()
 
-ggsave(file.path(FIG_DIR, "DIAG_top10_robust_depth_scatter.png"),
-       width = 10, height = 8, dpi = 300)
+# ggsave(file.path(out_fig, "DIAG_top10_robust_depth_scatter.png"),
+#        width = 10, height = 8, dpi = 300)
 
 # =============================================================================
 # Curated KO subset analyses (environment-focused)
@@ -998,8 +1002,8 @@ cat(sprintf(
 ))
 
 # Export curated KO lists for supplement
-# write_csv(stress_bias,   file.path(TAB_DIR, "KO_curated_stress_annotations.csv"))
-# write_csv(sediment_bias, file.path(TAB_DIR, "KO_curated_sediment_redox_annotations.csv"))
+# write_csv(stress_bias,   file.path(out_tab, "KO_curated_stress_annotations.csv"))
+# write_csv(sediment_bias, file.path(out_tab, "KO_curated_sediment_redox_annotations.csv"))
 
 # ── 4c. Build long tables and per-sample class summaries ─────────────────────
 
@@ -1042,9 +1046,9 @@ redox_class_rpm <- ko_sediment_long %>%
   )
 
 # # write_csv(ko_class_rpm,
-#           file.path(TAB_DIR, "KO_curated_stress_class_by_sample.csv"))
+#           file.path(out_tab, "KO_curated_stress_class_by_sample.csv"))
 # # write_csv(redox_class_rpm,
-#           file.path(TAB_DIR, "KO_curated_redox_class_by_sample.csv"))
+#           file.path(out_tab, "KO_curated_redox_class_by_sample.csv"))
 
 # =============================================================================
 # SECTION 4e (optional diagnostics): Redox KOs ~ depth
@@ -1072,7 +1076,7 @@ redox_depth_cor <- redox_class_rpm %>%
 cat("\n── Redox pathway ~ depth_cm (Spearman, per site — diagnostics only) ──\n")
 print(redox_depth_cor, n = Inf)
 # write_csv(redox_depth_cor,
-#           file.path(TAB_DIR, "KO_redox_depth_spearman_diagnostic.csv"))
+#           file.path(out_tab, "KO_redox_depth_spearman_diagnostic.csv"))
 
 redox_depth_pooled <- redox_class_rpm %>%
   group_by(pathway) %>%
@@ -1093,7 +1097,7 @@ redox_depth_pooled <- redox_class_rpm %>%
 cat("\n── Redox pathway ~ depth_cm (pooled, interpret cautiously) ──\n")
 print(redox_depth_pooled)
 # write_csv(redox_depth_pooled,
-#           file.path(TAB_DIR, "KO_redox_depth_spearman_pooled_diagnostic.csv"))
+#           file.path(out_tab, "KO_redox_depth_spearman_pooled_diagnostic.csv"))
 
 # =============================================================================
 # SECTION 4f: Stress KOs — environment differences (J3+J4 only)
@@ -1113,7 +1117,7 @@ cat("\n── KW: stress KO class ~ environment (J3+J4) ──\n")
 print(kw_envbias)
 
 # write_csv(kw_envbias,
-#           file.path(TAB_DIR, "KO_stress_KW_environment_J3J4.csv"))
+#           file.path(out_tab, "KO_stress_KW_environment_J3J4.csv"))
 
 sig_classes <- kw_envbias %>%
   filter(p_adj_BH < 0.10) %>%
@@ -1140,10 +1144,10 @@ if (length(sig_classes) > 0) {
   cat("\n── Median RPM by environment (significant classes) ──\n")
   print(direction_check)
   
-  write_csv(dunn_envbias,
-            file.path(TAB_DIR, "KO_stress_Dunn_environment_J3J4.csv"))
-  write_csv(direction_check,
-            file.path(TAB_DIR, "KO_stress_environment_median_by_class_J3J4.csv"))
+  # write_csv(dunn_envbias,
+  #           file.path(out_tab, "KO_stress_Dunn_environment_J3J4.csv"))
+  # write_csv(direction_check,
+  #           file.path(out_tab, "KO_stress_environment_median_by_class_J3J4.csv"))
 } else {
   cat("\nNo Env_bias classes significant at BH < 0.10\n")
 }
@@ -1175,9 +1179,9 @@ cat("\n── Effect sizes (Transient vs Stable) ──\n")
 print(wilcox_r)
 
 # write_csv(wilcox_trans,
-#           file.path(TAB_DIR, "KO_stress_Wilcox_transient_vs_stable_J3J4.csv"))
+#           file.path(out_tab, "KO_stress_Wilcox_transient_vs_stable_J3J4.csv"))
 # write_csv(wilcox_r,
-#           file.path(TAB_DIR, "KO_stress_Wilcox_effectsizes_J3J4.csv"))
+#           file.path(out_tab, "KO_stress_Wilcox_effectsizes_J3J4.csv"))
 
 # =============================================================================
 # SECTION 4h (optional diagnostics): Depth ~ stress KO class (Transient only)
@@ -1206,7 +1210,7 @@ cat("\n── Depth ~ stress KO class (Spearman, Transient, n>=4; diagnostics on
 print(depth_cor_stress, n = Inf)
 
 # write_csv(depth_cor_stress,
-#           file.path(TAB_DIR, "KO_stress_depth_spearman_transient_diagnostic.csv"))
+#           file.path(out_tab, "KO_stress_depth_spearman_transient_diagnostic.csv"))
 
 # =============================================================================
 # SECTION 4i: Figures — functional class distributions (environment)
@@ -1308,14 +1312,14 @@ p_redox_breakdown <- ggplot(redox_j3j4,
 
 
 
-# ggsave(file.path(FIG_DIR, "KO_functional_class_p_envclass.png"),
+# ggsave(file.path(out_fig, "KO_functional_class_p_envclass.png"),
 #        p_envclass, width = 7 , height = 3, dpi = 300)
-# ggsave(file.path(FIG_DIR, "KO_functional_class_p_envclass.svg"),
+# ggsave(file.path(out_fig, "KO_functional_class_p_envclass.svg"),
 #        p_envclass, width = 5.7, height = 3)
 # 
-# ggsave(file.path(FIG_DIR, "KO_functional_class_p_redox_breakdown.png"),
+# ggsave(file.path(out_fig, "KO_functional_class_p_redox_breakdown.png"),
 #        p_redox_breakdown, width = 10 , height = 3, dpi = 300)
-# ggsave(file.path(FIG_DIR, "KO_functional_class_p_redox_breakdown.svg"),
+# ggsave(file.path(out_fig, "KO_functional_class_p_redox_breakdown.svg"),
 #        p_redox_breakdown, width = 10, height = 3)
 
 # =============================================================================
@@ -1352,7 +1356,7 @@ cat("\n── KO ~ environment (Kruskal-Wallis, all sites) ──\n")
 print(ko_kw_env %>% filter(p_adj_BH < 0.10) %>% head(30))
 
 # write_csv(ko_kw_env,
-#           file.path(TAB_DIR, "KO_environment_KW_allSites.csv"))
+#           file.path(out_tab, "KO_environment_KW_allSites.csv"))
 
 # =============================================================================
 # SECTION 6: Pathway / BRITE environment summaries
@@ -1387,7 +1391,7 @@ cat("\n── Pathways with high fraction of environment-associated KOs ──\n
 print(head(pw_env_summary, 30))
 
 # write_csv(pw_env_summary,
-#           file.path(TAB_DIR, "KO_pathway_environment_enrichment_summary.csv"))
+#           file.path(out_tab, "KO_pathway_environment_enrichment_summary.csv"))
 
 # Annotate with BRITE; optionally drop irrelevant top-level categories
 brite_exclude_top <- c("Human Diseases", "Drug Development")
@@ -1400,13 +1404,13 @@ pw_env_annot <- pw_env_summary %>%
   arrange(brite_top, desc(frac_env_sig), desc(n_KO_env_sig))
 
 # write_csv(pw_env_annot,
-#           file.path(TAB_DIR, "KO_pathway_environment_enrichment_annotated_full.csv"))
+#           file.path(out_tab, "KO_pathway_environment_enrichment_annotated_full.csv"))
 
 pw_env_annot_clean <- pw_env_annot %>%
   filter(is.na(brite_top) | !brite_top %in% brite_exclude_top)
 
 # write_csv(pw_env_annot_clean,
-#           file.path(TAB_DIR, "KO_pathway_environment_enrichment_annotated_clean.csv"))
+#           file.path(out_tab, "KO_pathway_environment_enrichment_annotated_clean.csv"))
 
 cat("\n── BRITE-level summary of environment-associated pathways (clean) ──\n")
 brite_env_summary <- pw_env_annot_clean %>%
@@ -1422,7 +1426,7 @@ brite_env_summary <- pw_env_annot_clean %>%
 
 print(brite_env_summary, n = 30)
 # write_csv(brite_env_summary,
-#           file.path(TAB_DIR, "KO_BRITE_toplevel_environment_summary_clean.csv"))
+#           file.path(out_tab, "KO_BRITE_toplevel_environment_summary_clean.csv"))
 
 # Ensure alignment
 stopifnot(identical(rownames(ko_hell), rownames(meta_aligned)))
@@ -1510,9 +1514,9 @@ cat("\n── Centroid correlations within site (KO, Transient only) ──\n")
 print(as.data.frame(corrected_site_cor_ko))
 
 # write_csv(dist_corrected_ko,
-#           file.path(TAB_DIR, "KO_DistToCentroids_Transient.csv"))
+#           file.path(out_tab, "KO_DistToCentroids_Transient.csv"))
 # write_csv(corrected_site_cor_ko,
-#           file.path(TAB_DIR, "KO_CentroidCorrelation_withinSite_Transient.csv"))
+#           file.path(out_tab, "KO_CentroidCorrelation_withinSite_Transient.csv"))
 
 # J1 fallback: likely no Marine at J1 → FW distance only
 j1_df_ko <- dist_corrected_ko %>% filter(site == "J1")
@@ -1568,7 +1572,7 @@ succession_all_ko <- bind_rows(
   )
 
 # write_csv(succession_all_ko,
-#           file.path(TAB_DIR, "KO_Succession_allSamples.csv"))
+#           file.path(out_tab, "KO_Succession_allSamples.csv"))
 
 
 reg_paths <- c("map02020", "map02024", "map02010")  # Two-component, QS, ABC
@@ -1607,7 +1611,7 @@ reg_class_rpm <- ko_reg_long %>%
   )
 
 # write_csv(reg_class_rpm,
-#           file.path(TAB_DIR, "KO_regulation_class_by_sample.csv"))
+#           file.path(out_tab, "KO_regulation_class_by_sample.csv"))
 
 # Restrict to J3+J4
 reg_class_j3j4 <- reg_class_rpm %>%
@@ -1625,7 +1629,7 @@ cat("\n── KW: regulatory KO class ~ environment (J3+J4) ──\n")
 print(kw_reg_env)
 
 # write_csv(kw_reg_env,
-#           file.path(TAB_DIR, "KO_regulation_KW_environment_J3J4.csv"))
+#           file.path(out_tab, "KO_regulation_KW_environment_J3J4.csv"))
 
 # Transient vs Stable (Marine+Freshwater)
 reg_class_transient <- reg_class_rpm %>%
@@ -1652,12 +1656,9 @@ cat("\n── Effect sizes (regulatory classes) ──\n")
 print(wilcox_reg_r)
 
 # write_csv(wilcox_reg_trans,
-#           file.path(TAB_DIR, "KO_regulation_Wilcox_transient_vs_stable_J3J4.csv"))
+#           file.path(out_tab, "KO_regulation_Wilcox_transient_vs_stable_J3J4.csv"))
 # write_csv(wilcox_reg_r,
-#           file.path(TAB_DIR, "KO_regulation_Wilcox_effectsizes_J3J4.csv"))
-
-
-
+#           file.path(out_tab, "KO_regulation_Wilcox_effectsizes_J3J4.csv"))
 
 
 # Sanity: ko_long should be present from Section 2; reload if missing
@@ -1684,9 +1685,9 @@ pw_stouffer_sig  <- pw_stouffer      %>% filter(p_adj_pw < 0.10)
 pw_sig_annotated <- pw_sig_annotated %>% left_join(pathway_mag_carriers, by = "pathway")
 
 # Re-export
-# write_csv(pw_stouffer,      file.path(TAB_DIR, "KO_pathway_Stouffer.csv"))
-# write_csv(pw_stouffer_sig,  file.path(TAB_DIR, "KO_pathway_Stouffer_sig.csv"))
-# write_csv(pw_sig_annotated, file.path(TAB_DIR, "KO_pathway_sig_annotated.csv"))
+# write_csv(pw_stouffer,      file.path(out_tab, "KO_pathway_Stouffer.csv"))
+# write_csv(pw_stouffer_sig,  file.path(out_tab, "KO_pathway_Stouffer_sig.csv"))
+# write_csv(pw_sig_annotated, file.path(out_tab, "KO_pathway_sig_annotated.csv"))
 
 # Quick diagnostic
 cat(sprintf(
@@ -1705,11 +1706,6 @@ pw_stouffer_sig %>%
   head(10) %>%
   print(width = Inf)
 
-# "10/96 · 23 MAGs" for map02020 (Two-component system) reads as: 96 KOs in this pathway were tested, 10 passed the robustness gate, and across all 96 tested KOs, all 23 MAGs encode at least one of them.
-# That's why almost every top pathway shows 23 MAGs — core housekeeping pathways (cofactor biosynthesis, two-component, ABC transporters, central carbon metabolism) are universal across prokaryote pangenomes. A MAG encoding 1 KO of 96 in two-component signalling counts the same as a MAG encoding all 96. For manuscript framing this is weak evidence of "multi-MAG signal".
-
-
-# This is what's actually interesting: of the KOs in a pathway that pass our depth-Stouffer + LM gates, how many MAGs encode at least one of them? If 10 robust KOs in map02020 come from 20 of 23 MAGs, that's truly distributed signal. If they come from 3 MAGs, the pathway-level Z is essentially proxying for a small subset of bins.
 
 # ── Stronger MAG-carrier metrics: at the sig/robust-KO level ────────────────
 mags_per_pw_sig <- pw_ko_specific %>%
@@ -1799,8 +1795,8 @@ pw_sig_annotated <- pw_sig_annotated %>%
   )
 
 # Re-export
-# write_csv(pw_stouffer,      file.path(TAB_DIR, "KO_pathway_Stouffer_removed.csv"))
-# write_csv(pw_sig_annotated, file.path(TAB_DIR, "KO_pathway_sig_annotated_removed.csv"))
+# write_csv(pw_stouffer,      file.path(out_tab, "KO_pathway_Stouffer_removed.csv"))
+# write_csv(pw_sig_annotated, file.path(out_tab, "KO_pathway_sig_annotated_removed.csv"))
 
 # Quick diagnostic
 cat("\n── Housekeeping vs response split (BH-significant pathways) ──\n")
@@ -1818,9 +1814,7 @@ pw_sig_annotated %>%
   print(width = Inf)
 
 # ── Figure X-D: top depth-trending KEGG pathways ────────────────────────────
-# Filtered: BH-sig, >=1 robust KO, multi-MAG support, exclude irrelevant BRITE
-# top-levels for sedaDNA (Human Diseases / Drug Development are KEGG
-# misclassifications of bacterial pathways).
+
 
 top_pw <- pw_sig_annotated %>%
   filter(
