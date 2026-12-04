@@ -58,7 +58,7 @@ ancient-microbial-succession/
 ├── README.md
 ├── .gitignore
 ├── R/                          21 R scripts - the main analysis
-├── post_processing/            13 R scripts - revision analyses, ENA submission, table post-processing
+├── post_processing/            25 R scripts - revision analyses, ENA submission, table post-processing
 ├── cluster/                    HPC launch scripts (Slurm / shell)
 │   ├── 00_pipelines/            5 files
 │   ├── 01_competitive_mapping/ 11 files
@@ -86,25 +86,47 @@ ancient-microbial-succession/
 
 ### `post_processing/` — revision analyses, submission and table post-processing
 
-Scripts added during the 2026 revision. They fall into three groups. **The numeric prefixes
-are per group, not one global run order** — `05_` and `06_` each occur twice.
+Scripts added during the 2026 revision. They fall into four groups. **The numeric prefixes
+are per group, not one global run order**: `00_`, `01_`, `02_`, `05_`, `06_` and `08_` each
+occur more than once.
 
-**Revision analyses.** These are scientific analyses, not post-processing. The two
-`_revision` scripts supersede their counterparts in `R/`; the others address specific
-reviewer questions.
+**Revised core scripts.** These supersede their counterparts in `R/` and are the versions
+used for the published results. The `R/` versions are kept as the original-submission record.
 
 ```text
-02_competitive_mapping_revision.R    revised competitive mapping and damage authentication;
+00_qc_depth_correlation_revision.R   screening QC figure and manifest
+                                     supersedes R/00_qc_depth_correlation.R
+00_sourceTracker_revision.R          SourceTracker source-panel analysis
+                                     supersedes R/00_sourceTracker.R
+02_competitive_mapping_revision.R    competitive mapping and damage authentication
                                      supersedes R/02_competitive_mapping.R
-04_Methanoregula_ModABC_revision.R   revised transporter-locus analysis (Fig. 6);
+04_Methanoregula_ModABC_revision.R   transporter-locus analysis (Fig. 6)
                                      supersedes R/04_Methanoregula_ModABC.R
-05_revision_degenerate_rho_audit.R   audit of degenerate per-core correlations in the
-                                     Stouffer pipeline (MAG and KO layers)
+099_community_testing_all_revision.R authenticated-genus community analyses
+                                     supersedes R/099_community_testing_all.R
+```
+
+**Reviewer-response analyses.** Each addresses a specific point raised in review.
+
+```text
+01_revision_q1.R                     MAG-weighted functional results
+02_revision_q22_coverage.R           why Cyanobium and Chlorobium assembled poorly
+03_revision_q23_planctomycetota.R    the Planctomycetota MAG
+05_revision_degenerate_rho_audit.R   degenerate per-core correlations in the Stouffer
+                                     pipeline (MAG and KO layers)
 06_revision_genus_layer_audit.R      the same audit for the genus layer
+07_revision_q2_genus_set.R           the damage-authenticated genus set and its counts
+08_KO_normalisation_diagnostic.R     sensitivity of the MAG-weighted functional results to
+                                     the KO normalisation
+08_revision_q20_read_threshold.R     the 50,000 prokaryotic-read threshold
+09_revision_q17_orthogroup_thresholds.R
+                                     thresholds for candidate ancient-enriched orthogroups
+10_revision_q2_panel_provenance.R    provenance of each competitive-mapping panel member
 11_revision_q3_entry_order.R         partial dbRDA under both entry orders, with marginal
                                      adjusted R² (Table S26)
 25_rebuild_exactP_tables.R           depth-trend tables rebuilt with exact small-sample
                                      P values
+999_pretty_heatmaps.R                heatmap of per-genus z-scores across Transient samples
 ```
 
 **ENA submission.** Build the MAG manifest, fill the ENA checklists and write the Webin-CLI
@@ -208,6 +230,10 @@ R/00_qc_depth_correlation.R      R/099_community_testing_all.R
 R/00_sourceTracker.R             R/099_coverage_landscape.R
 R/00_contamination_kitome.R      R/099_statistical_fragility.R
 ```
+
+The revised versions of `00_qc_depth_correlation.R`, `00_sourceTracker.R` and
+`099_community_testing_all.R` used for the published results are in `post_processing/`
+(`*_revision.R`).
 
 These scripts examine sequencing-depth effects, source-tracking patterns, kitome/contamination
 screening, sedimentological context, taxonomic community structure, depth-associated microbial
@@ -316,8 +342,9 @@ phylogenetic results, orthogroup summaries and gene-family analyses.
    lineage-specific analyses and figure generation, in a single session
    R/   (00* -> 01* -> 02* -> 03* -> 04* -> 099*)
 
-7. Revision analyses
-   post_processing/   02_, 04_, 05_revision, 06_revision, 11_, 25_
+7. Revised core scripts, then reviewer-response analyses
+   post_processing/   *_revision.R core scripts first (00_, 02_, 04_, 099_),
+                      then 01_q1, 02_q22, 03_q23, 05_ to 11_, 25_, 999_
 
 8. ENA submission
    post_processing/   01_, 05_fill, 06_build, then cluster/00_pipelines/run_webin.sh
