@@ -1,0 +1,3 @@
+Checklist	ERC000050:1.9	ENA binned metagenome
+tax_id	scientific_name	sample_alias	sample_title	sample_description	metagenomic source	sample derived from	project name	completeness score	completeness software	contamination score	binning software	assembly quality	binning parameters	taxonomic identity marker	isolation_source	collection date	geographic location (latitude)	geographic location (longitude)	broad-scale environmental context	local environmental context	environmental medium	geographic location (country and/or sea)	assembly software
+#units								%		%							DD	DD					

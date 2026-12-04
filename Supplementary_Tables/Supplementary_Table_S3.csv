@@ -1,5 +1,3 @@
-Supplementary Table S3. Contamination-flagged genera and screening decisions,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,
 Genus,Literature_class,N_samples,N_nonzero_samples,Prevalence_pct,Mean_relAb_pct,Median_relAb_pct,Max_relAb_pct,med_pct_Freshwater,med_pct_Marine,med_pct_Transient,KW_p_EnvironmentCombined,KW_p_Site,Sig_by_Environment,Sig_by_Site,Sig_by_either,Decision,Decision_label,Override_reason,Kitome_source,Kitome_references,DOI
 Corynebacterium,definite_contaminant,38,38,100,0.424541,0.389338,1.05357,0.3741,0.53104,0.36089,0.056,0.227,FALSE,FALSE,FALSE,exclude_definite,Excluded (definite contaminant),NA,Skin/lab_contaminant;_occasionally_found_in_DNA_extraction_kits,Salter_et_al_2014,https://doi.org/10.1186/s12915-014-0087-z
 Cutibacterium,definite_contaminant,38,38,100,0.028553,0.024095,0.09542,0.02144,0.03992,0.02489,0.343,0.305,FALSE,FALSE,FALSE,exclude_definite,Excluded (definite contaminant),NA,"Human_skin,_found_as_reagent_contaminant_in_sequencing_reagents",Liu_et_al_2022,https://doi.org/10.1038/s41467-022-34409-z

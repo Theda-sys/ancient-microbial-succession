@@ -1,5 +1,3 @@
-Supplementary Table S10. Genus-level damage authentication,,,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,,,
 sample,taxid,name,domain,phylum,class,order,family,genus,species,EnvironmentCombined,Site_clean,depth_mid_cm,Ref_Length,Bases_Covered,mean_depth,breadth,ct_5p_pos1,ct_5p_pos2,ga_3p_pos1,ga_3p_pos2,damage_tier,pass_ct_5p,pass_ga_3p,pass_depth_010x,pass_breadth_05,damage_authenticated,genome_authenticated
 SRR27759084,217203,Achromobacter spanius,Bacteria,Pseudomonadota,Betaproteobacteria,Burkholderiales,Alcaligenaceae,Achromobacter,Achromobacter spanius,Freshwater,J4,768.5,672640,4202,0.01,0.01,0.0476,0,0,0,Low (<5%),FALSE,FALSE,FALSE,FALSE,FALSE,FALSE
 SRR27753742,217203,Achromobacter spanius,Bacteria,Pseudomonadota,Betaproteobacteria,Burkholderiales,Alcaligenaceae,Achromobacter,Achromobacter spanius,Marine,J4,774.5,390212,2825,0.01,0,0.0417,0,0.037,0.0357,Low (<5%),FALSE,TRUE,FALSE,FALSE,FALSE,FALSE

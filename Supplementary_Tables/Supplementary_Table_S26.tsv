@@ -1,0 +1,9 @@
+matrix	n_features	term	pct_inertia_entered_first	pct_inertia_entered_second	pct_inertia_shared	marginal_adj_R2_pct	F_entered_first	P_permutation	total_inertia
+Authenticated MAG	23	depth	4.67	4.887	-0.217	2.73	1.8961	0.0282	5.6475
+Authenticated MAG	23	env	10.077	10.293	-0.217	5.86	2.0457	0.0026	5.6475
+Damage-authenticated genus	61	depth	13.956	10.922	3.034	9.89	6.5543	1e-04	6.3322
+Damage-authenticated genus	61	env	14.245	11.211	3.034	7.58	3.345	1e-04	6.3322
+Filtered genus	158	depth	11.779	9.834	1.946	8.61	5.3972	1e-04	5.993
+Filtered genus	158	env	13.706	11.76	1.946	8.07	3.14	1e-04	5.993
+MAG-weighted KO		depth	4.172	4.352	-0.18	2	1.6212	0.0818	2.9077
+MAG-weighted KO		env	7.946	8.126	-0.18	3.25	1.544	0.0543	2.9077

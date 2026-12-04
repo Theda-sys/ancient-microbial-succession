@@ -1,0 +1,24 @@
+mag_id	bin	gtdb_phylum	gtdb_genus	Z_depth_within_transient	q_depth	Z_environment_all_37	q_environment	significant_response	has_degenerate_per_core_correlation	n_at_degenerate_core	p_value_variant
+JvnMAG_21	MEGAHIT-MaxBin2Refined-SRR27862436_SRR27862436.006	Planctomycetota	UBA1268	-4.0538	0.001159	-0.0306	0.9756	depth only	TRUE	5	exactP
+JvnMAG_19	MEGAHIT-MetaBAT2Refined-SRR27869079_SRR27869079.4	Edwardsbacteria		-2.1285	0.1728	-2.3626	0.04826	environment only	FALSE	NA	exactP
+JvnMAG_16	MEGAHIT-MetaBAT2Refined-SRR27886000_SRR27886000.10	Dependentiae		-1.2646	0.5923	-1.8957	0.1231	neither	FALSE	NA	exactP
+JvnMAG_14	MEGAHIT-MetaBAT2Refined-SRR27789065_SRR27789065.2	Dependentiae		-1.0892	0.642	-0.9261	0.4528	neither	FALSE	NA	exactP
+JvnMAG_03	MEGAHIT-MetaBAT2Refined-SRR27876588_SRR27876588.5	Halobacteriota	Methanoregula	-0.9765	0.6876	-2.6054	0.03015	environment only	FALSE	NA	exactP
+JvnMAG_09	MEGAHIT-MetaBAT2Refined-SRR27759084_SRR27759084.31_sub	Actinomycetota	DYIU01	-0.7399	0.7869	2.9135	0.01804	environment only	FALSE	NA	exactP
+JvnMAG_15	MEGAHIT-MaxBin2Refined-SRR27876589_SRR27876589.002	Dependentiae		-0.7181	0.7869	-0.3063	0.8732	neither	FALSE	NA	exactP
+JvnMAG_01	MEGAHIT-MetaBAT2Refined-SRR27780274_SRR27780274.12	Halobacteriota	Methanoregula	-0.7039	0.7869	3.1274	0.01804	environment only	FALSE	NA	exactP
+JvnMAG_20	MEGAHIT-MetaBAT2Refined-SRR27753742_SRR27753742.1	Hydrogenedentota	JAPLKX01	-0.4429	0.8406	-1.8488	0.1236	neither	FALSE	NA	exactP
+JvnMAG_02	MEGAHIT-MetaBAT2Refined-SRR27869079_SRR27869079.16	Halobacteriota	Methanoregula	-0.3374	0.8907	-0.197	0.9242	neither	FALSE	NA	exactP
+JvnMAG_05	MEGAHIT-MetaBAT2Refined-SRR27886065_SRR27886065.1	Halobacteriota	Methanoregula	-0.2105	0.9279	-0.9649	0.4527	neither	FALSE	NA	exactP
+JvnMAG_18	MEGAHIT-MetaBAT2Refined-SRR27789065_SRR27789065.17	Desulfobacterota	JAFGAS01	-0.1927	0.9279	-1.8891	0.1231	neither	FALSE	NA	exactP
+JvnMAG_13	MEGAHIT-MetaBAT2Refined-SRR27887344_SRR27887344.2	Campylobacterota	Sulfuricurvum	0.0035	0.9972	-2.3478	0.04826	environment only	FALSE	NA	exactP
+JvnMAG_23	MEGAHIT-MetaBAT2Refined-SRR27759083_SRR27759083.10	Pseudomonadota	Sulfuriferula	0.0954	0.966	2.8844	0.01804	environment only	FALSE	NA	exactP
+JvnMAG_06	MEGAHIT-MetaBAT2Refined-SRR27886000_SRR27886000.5	Thermoplasmatota		0.5196	0.8163	-2.7773	0.02101	environment only	TRUE	5	exactP
+JvnMAG_22	MEGAHIT-MetaBAT2Refined-SRR27780274_SRR27780274.24	Pseudomonadota	Hylemonella	0.6016	0.7869	2.9952	0.01804	environment only	FALSE	NA	exactP
+JvnMAG_04	MEGAHIT-MetaBAT2Refined-SRR27876589_SRR27876589.7	Halobacteriota	Methanoregula	0.6514	0.7869	-1.7135	0.1533	neither	FALSE	NA	exactP
+JvnMAG_17	MEGAHIT-MetaBAT2Refined-SRR27753742_SRR27753742.11	Desulfobacterota	UBA1163	1.0823	0.642	-1.3857	0.2384	neither	FALSE	NA	exactP
+JvnMAG_11	MEGAHIT-MetaBAT2Refined-SRR27753741_SRR27753741.6_sub	Armatimonadota	JAMCYN01	1.365	0.566	-1.6024	0.1792	neither	FALSE	NA	exactP
+JvnMAG_10	MEGAHIT-MaxBin2Refined-SRR27753740_SRR27753740.002	Armatimonadota	JAMCYN01	1.7245	0.3244	-4.0138	0.001374	environment only	FALSE	NA	exactP
+JvnMAG_07	MEGAHIT-MaxBin2Refined-SRR27753740_SRR27753740.001	Thermoproteota	UBA8941	2.0796	0.1728	1.4896	0.209	neither	FALSE	NA	exactP
+JvnMAG_12	MEGAHIT-MaxBin2Refined-SRR27753741_SRR27753741.009	Bacillota_E	CALMHV01	2.5947	0.07257	-0.8555	0.4749	depth only	TRUE	5	exactP
+JvnMAG_08	MEGAHIT-MetaBAT2Refined-SRR27753744_SRR27753744.3	Thermoproteota	UBA8941	2.872	0.0469	0.0347	0.9756	depth only	FALSE	NA	exactP

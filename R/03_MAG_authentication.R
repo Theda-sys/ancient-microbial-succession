@@ -811,7 +811,8 @@ hc_table <- mag_ctot %>%
 cat("=== HC MAG QC table (26 rows) ===\n")
 print(hc_table, n = 26)
 
-# write_csv(hc_table, file.path(out_tab, "HC_MAG_QC_summary.csv"))
+#write_csv(hc_table, file.path(out_tab, "HC_MAG_QC_summary.csv"))
+
 # ============================================================
 # Bar chart: CtoT-0 per HC MAG
 # ============================================================

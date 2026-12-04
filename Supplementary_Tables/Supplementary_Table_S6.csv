@@ -1,6 +1,4 @@
-﻿"Supplementary Table S6. Genus retention through prevalence and abundance filtering (158 of 2,161 genera)",,,,,,,,,,,,,,
-,,,,,,,,,,,,,,
-,sample,taxon,reads,relAb_use,Site_clean,EnvironmentCombined,depth_mid_cm,bottom_cm,top_cm,Age_kyrBP_est,tax_reads,global_abund,prevalence,keep
+﻿,sample,taxon,reads,relAb_use,Site_clean,EnvironmentCombined,depth_mid_cm,bottom_cm,top_cm,Age_kyrBP_est,tax_reads,global_abund,prevalence,keep
 1,SRR27753740,Achromobacter,3090,0.001535518,J4,Transient,772.5,773,772,13,75027,0.002209851,1,TRUE
 2,SRR27753740,Acidovorax,2040,0.00101374,J4,Transient,772.5,773,772,13,89225,0.002628039,1,TRUE
 3,SRR27753740,Actimicrobium,116,5.7644E-05,J4,Transient,772.5,773,772,13,41399,0.001219369,0.578947368,TRUE

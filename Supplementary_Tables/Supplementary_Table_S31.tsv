@@ -1,0 +1,12 @@
+core	phase	n_libraries
+J1	Transient	10
+J1	Freshwater	2
+J3	Marine	2
+J3	Transient	9
+J3	Freshwater	4
+J4	Marine	2
+J4	Transient	5
+J4	Freshwater	3
+all cores	Marine	4
+all cores	Transient	24
+all cores	Freshwater	9

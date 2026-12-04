@@ -1,0 +1,4 @@
+threshold_label	min_contig_length_bp	n_damage_authenticated_contigs	n_candidate_MAGs	is_primary_dataset	min_reads_per_contig	min_pydamage_accuracy
+A: no minimum	0	29926	25	FALSE	20	0.8
+B: >= 500 bp	500	25306	25	FALSE	20	0.8
+C: >= 1,000 bp	1000	18489	26	TRUE	20	0.8

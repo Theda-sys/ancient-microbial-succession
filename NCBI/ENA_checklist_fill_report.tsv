@@ -1,0 +1,49 @@
+checklist	column	status
+ERC000047 GSC MIMAGS (22 MAGs)	tax_id	filled
+ERC000047 GSC MIMAGS (22 MAGs)	scientific_name	filled
+ERC000047 GSC MIMAGS (22 MAGs)	sample_alias	filled
+ERC000047 GSC MIMAGS (22 MAGs)	sample_title	filled
+ERC000047 GSC MIMAGS (22 MAGs)	sample_description	filled
+ERC000047 GSC MIMAGS (22 MAGs)	metagenomic source	filled
+ERC000047 GSC MIMAGS (22 MAGs)	sample derived from	filled
+ERC000047 GSC MIMAGS (22 MAGs)	project name	filled
+ERC000047 GSC MIMAGS (22 MAGs)	completeness score	filled
+ERC000047 GSC MIMAGS (22 MAGs)	completeness software	filled
+ERC000047 GSC MIMAGS (22 MAGs)	contamination score	filled
+ERC000047 GSC MIMAGS (22 MAGs)	binning software	filled
+ERC000047 GSC MIMAGS (22 MAGs)	assembly quality	filled
+ERC000047 GSC MIMAGS (22 MAGs)	binning parameters	filled
+ERC000047 GSC MIMAGS (22 MAGs)	taxonomic identity marker	filled
+ERC000047 GSC MIMAGS (22 MAGs)	isolation_source	filled
+ERC000047 GSC MIMAGS (22 MAGs)	collection date	filled
+ERC000047 GSC MIMAGS (22 MAGs)	geographic location (latitude)	filled
+ERC000047 GSC MIMAGS (22 MAGs)	geographic location (longitude)	filled
+ERC000047 GSC MIMAGS (22 MAGs)	broad-scale environmental context	filled
+ERC000047 GSC MIMAGS (22 MAGs)	local environmental context	filled
+ERC000047 GSC MIMAGS (22 MAGs)	environmental medium	filled
+ERC000047 GSC MIMAGS (22 MAGs)	geographic location (country and/or sea)	filled
+ERC000047 GSC MIMAGS (22 MAGs)	assembly software	filled
+ERC000050 binned metagenome (JvnMAG_07)	tax_id	filled
+ERC000050 binned metagenome (JvnMAG_07)	scientific_name	filled
+ERC000050 binned metagenome (JvnMAG_07)	sample_alias	filled
+ERC000050 binned metagenome (JvnMAG_07)	sample_title	filled
+ERC000050 binned metagenome (JvnMAG_07)	sample_description	filled
+ERC000050 binned metagenome (JvnMAG_07)	metagenomic source	filled
+ERC000050 binned metagenome (JvnMAG_07)	sample derived from	filled
+ERC000050 binned metagenome (JvnMAG_07)	project name	filled
+ERC000050 binned metagenome (JvnMAG_07)	completeness score	filled
+ERC000050 binned metagenome (JvnMAG_07)	completeness software	filled
+ERC000050 binned metagenome (JvnMAG_07)	contamination score	filled
+ERC000050 binned metagenome (JvnMAG_07)	binning software	filled
+ERC000050 binned metagenome (JvnMAG_07)	assembly quality	filled
+ERC000050 binned metagenome (JvnMAG_07)	binning parameters	filled
+ERC000050 binned metagenome (JvnMAG_07)	taxonomic identity marker	filled
+ERC000050 binned metagenome (JvnMAG_07)	isolation_source	filled
+ERC000050 binned metagenome (JvnMAG_07)	collection date	filled
+ERC000050 binned metagenome (JvnMAG_07)	geographic location (latitude)	filled
+ERC000050 binned metagenome (JvnMAG_07)	geographic location (longitude)	filled
+ERC000050 binned metagenome (JvnMAG_07)	broad-scale environmental context	filled
+ERC000050 binned metagenome (JvnMAG_07)	local environmental context	filled
+ERC000050 binned metagenome (JvnMAG_07)	environmental medium	filled
+ERC000050 binned metagenome (JvnMAG_07)	geographic location (country and/or sea)	filled
+ERC000050 binned metagenome (JvnMAG_07)	assembly software	filled

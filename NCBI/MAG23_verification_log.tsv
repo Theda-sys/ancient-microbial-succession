@@ -1,0 +1,8 @@
+check	result	detail
+A_qc_genus_vs_gtdbtk	PASS	23/23 genera agree
+B_qc_contigs_vs_contig2bin	PASS	23/23 contig counts agree
+C_fasta_vs_qc	PASS	23/23 FASTAs match QC contigs and size
+D_srr_consistent	PASS	23/23 SRR agree
+D_site_consistent	PASS	23/23 site agree
+D_not_ordinal	PASS	0 ordinal pairs (max allowed 2)
+E_checkm2_size_vs_qc	PASS	23/23 CheckM2 size and contig counts agree

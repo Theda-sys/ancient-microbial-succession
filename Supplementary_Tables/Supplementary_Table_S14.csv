@@ -1,5 +1,3 @@
-"Supplementary Table S14. Assembly and binning of Chlorobium, Cyanobium and Synechococcus",,,,,,,,,,
-,,,,,,,,,,
 taxon,n_contigs,n_binned,n_unbinned,pct_binned,median_length,median_depth,median_pydamage_reads,n_bins_with_contigs,max_contigs_per_bin,median_contigs_per_bin
 Chlorobium,389,312,77,80.2,1224,15.9651,11531,24,268,2
 Cyanobium,1392,1094,298,78.6,1297.5,15.776,10505,34,981,3

@@ -1,0 +1,24 @@
+mag_id	assembly_name	analysis_accession_ERZ	organism_name	tax_id	ena_assembly_type	sample_alias	source_biosample	source_run_SRR	fasta_submitted	checkm2_completeness	checkm2_contamination	n_contigs	total_bp
+JvnMAG_01	Jossavannet_MAG_001	ERZ30663923	Methanoregula sp.	2052170	Metagenome-Assembled Genome (MAG)	JvnMAG_01	SAMN39596378	SRR27780274	JOSS_MAG002.fasta.gz	92.68	0.29	302	2274599
+JvnMAG_02	Jossavannet_MAG_002	ERZ30663924	Methanoregula sp.	2052170	Metagenome-Assembled Genome (MAG)	JvnMAG_02	SAMN39596370	SRR27869079	JOSS_MAG013.fasta.gz	96.81	0.22	83	2512857
+JvnMAG_03	Jossavannet_MAG_003	ERZ30663925	Methanoregula sp.	2052170	Metagenome-Assembled Genome (MAG)	JvnMAG_03	SAMN39596371	SRR27876588	JOSS_MAG016.fasta.gz	71.01	0.32	477	2005543
+JvnMAG_04	Jossavannet_MAG_004	ERZ30663926	Methanoregula sp.	2052170	Metagenome-Assembled Genome (MAG)	JvnMAG_04	SAMN39596372	SRR27876589	JOSS_MAG021.fasta.gz	90.01	0.38	356	2266795
+JvnMAG_05	Jossavannet_MAG_005	ERZ30663927	Methanoregula sp.	2052170	Metagenome-Assembled Genome (MAG)	JvnMAG_05	SAMN39596376	SRR27886065	JOSS_MAG019.fasta.gz	87.87	0.24	286	2326021
+JvnMAG_06	Jossavannet_MAG_006	ERZ30663929	Thermoplasmata archaeon	1906666	Metagenome-Assembled Genome (MAG)	JvnMAG_06	SAMN39596375	SRR27886000	JOSS_MAG017.fasta.gz	66.4	8.41	1550	4405014
+JvnMAG_07	Jossavannet_MAG_007	ERZ30663930	Bathyarchaeia archaeon	3045160	binned metagenome	JvnMAG_07	SAMN39596394	SRR27753740	JOSS_MAG018.fasta.gz	97.5	10.59	495	3976101
+JvnMAG_08	Jossavannet_MAG_008	ERZ30663931	Bathyarchaeia archaeon	3045160	Metagenome-Assembled Genome (MAG)	JvnMAG_08	SAMN39596397	SRR27753744	JOSS_MAG006.fasta.gz	88.15	5.6	417	2024665
+JvnMAG_09	Jossavannet_MAG_009	ERZ30663932	Actinomycetota bacterium	2900548	Metagenome-Assembled Genome (MAG)	JvnMAG_09	SAMN39596390	SRR27759084	JOSS_MAG011.fasta.gz	67.09	5.37	889	2571268
+JvnMAG_10	Jossavannet_MAG_010	ERZ30663933	Armatimonadota bacterium	2033014	Metagenome-Assembled Genome (MAG)	JvnMAG_10	SAMN39596394	SRR27753740	JOSS_MAG012.fasta.gz	100	5.51	1177	4243888
+JvnMAG_11	Jossavannet_MAG_011	ERZ30663935	Armatimonadota bacterium	2033014	Metagenome-Assembled Genome (MAG)	JvnMAG_11	SAMN39596395	SRR27753741	JOSS_MAG015.fasta.gz	79.04	3.11	908	3111170
+JvnMAG_12	Jossavannet_MAG_012	ERZ30663936	Bacillota bacterium	1879010	Metagenome-Assembled Genome (MAG)	JvnMAG_12	SAMN39596395	SRR27753741	JOSS_MAG023.fasta.gz	92.86	3.8	396	3632948
+JvnMAG_13	Jossavannet_MAG_013	ERZ30663937	Sulfuricurvum sp.	2025608	Metagenome-Assembled Genome (MAG)	JvnMAG_13	SAMN39596377	SRR27887344	JOSS_MAG014.fasta.gz	76.16	1.39	476	1681984
+JvnMAG_14	Jossavannet_MAG_014	ERZ30663939	Candidatus Babeliales bacterium	2803731	Metagenome-Assembled Genome (MAG)	JvnMAG_14	SAMN39596380	SRR27789065	JOSS_MAG001.fasta.gz	86.87	1.48	178	853556
+JvnMAG_15	Jossavannet_MAG_015	ERZ30663940	Candidatus Babeliales bacterium	2803731	Metagenome-Assembled Genome (MAG)	JvnMAG_15	SAMN39596372	SRR27876589	JOSS_MAG022.fasta.gz	92.54	1.45	244	2187111
+JvnMAG_16	Jossavannet_MAG_016	ERZ30663941	Candidatus Babeliales bacterium	2803731	Metagenome-Assembled Genome (MAG)	JvnMAG_16	SAMN39596375	SRR27886000	JOSS_MAG020.fasta.gz	91.61	0.44	50	957617
+JvnMAG_17	Jossavannet_MAG_017	ERZ30663942	Thermodesulfobacteriota bacterium	2202153	Metagenome-Assembled Genome (MAG)	JvnMAG_17	SAMN39596396	SRR27753742	JOSS_MAG003.fasta.gz	51.97	2.12	676	1644793
+JvnMAG_18	Jossavannet_MAG_018	ERZ30663944	Thermodesulfobacteriota bacterium	2202153	Metagenome-Assembled Genome (MAG)	JvnMAG_18	SAMN39596380	SRR27789065	JOSS_MAG004.fasta.gz	88.73	2.13	702	2873300
+JvnMAG_19	Jossavannet_MAG_019	ERZ30663945	uncultured bacterium	77133	Metagenome-Assembled Genome (MAG)	JvnMAG_19	SAMN39596370	SRR27869079	JOSS_MAG005.fasta.gz	89.95	1.41	422	2544086
+JvnMAG_20	Jossavannet_MAG_020	ERZ30663946	Candidatus Hydrogenedentia bacterium	3904211	Metagenome-Assembled Genome (MAG)	JvnMAG_20	SAMN39596396	SRR27753742	JOSS_MAG008.fasta.gz	73.76	2.75	1293	3827758
+JvnMAG_21	Jossavannet_MAG_021	ERZ30663948	Pirellulales bacterium	2715253	Metagenome-Assembled Genome (MAG)	JvnMAG_21	SAMN39596369	SRR27862436	JOSS_MAG009.fasta.gz	57.51	1.99	1572	3005019
+JvnMAG_22	Jossavannet_MAG_022	ERZ30663949	Hylemonella sp.	2066020	Metagenome-Assembled Genome (MAG)	JvnMAG_22	SAMN39596378	SRR27780274	JOSS_MAG007.fasta.gz	79.1	2.4	776	2825326
+JvnMAG_23	Jossavannet_MAG_023	ERZ30663951	Sulfuriferula sp.	2025307	Metagenome-Assembled Genome (MAG)	JvnMAG_23	SAMN39596389	SRR27759083	JOSS_MAG010.fasta.gz	73.94	5.66	821	2152998

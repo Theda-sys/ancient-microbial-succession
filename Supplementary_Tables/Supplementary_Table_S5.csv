@@ -1,5 +1,3 @@
-Supplementary Table S5. Taxa enriched relative to modern source pools,,,,,
-,,,,,
 Taxon,EnvironmentCombined,total_reads_sink,n_samples,total_reads_all_envs,frac_reads_env
 'Catharanthus roseus' aster yellows phytoplasma,Marine,2,2,308,0.006493506
 'Catharanthus roseus' aster yellows phytoplasma,Transient,9,5,308,0.029220779
